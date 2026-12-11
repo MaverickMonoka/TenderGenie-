@@ -32,7 +32,7 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
      }).catch(()=>{if(active)setAuth("error");});
      const {data:{subscription}}=client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")router.replace("/auth");});
      return ()=>{active=false;subscription.unsubscribe();};
-   }catch{setAuth("error");}
+   }catch{void Promise.resolve().then(()=>{if(active)setAuth("error");});}
    return ()=>{active=false;};
  },[router]);
  if(auth!=="ready")return <main className="grid min-h-screen place-items-center bg-slate-100 p-6 text-slate-900"><section className="max-w-md rounded-2xl border bg-white p-6 shadow-sm"><h1 className="text-xl font-bold">{auth==="loading"?"Opening your workspace":"Unable to connect"}</h1><p role="status" className="mt-3 text-slate-600">{auth==="loading"?"Checking your secure session…":"Check your connection or application configuration, then sign in again."}</p>{auth==="error"&&<Link href="/auth" className="mt-4 inline-block rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">Return to sign in</Link>}</section></main>;
