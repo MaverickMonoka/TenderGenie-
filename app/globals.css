@@ -8,3 +8,30 @@ body{margin:0;background:#081426;color:var(--tg-white);font-family:Arial,Helveti
 input,select,textarea,button{font:inherit}
 button,a{transition:background-color .15s ease,border-color .15s ease,opacity .15s ease}
 :focus-visible{outline:2px solid var(--tg-cyan);outline-offset:2px}
+
+/* TenderGenie enterprise workspace: light content, navy navigation. */
+.tg-workspace{color-scheme:light;background:#f5f7fb;color:#14233b;min-height:100vh;display:grid;grid-template-columns:236px minmax(0,1fr);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--tg-line:#dce3ee}
+.tg-sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:#101e35;color:#e3ebf8;padding:24px 14px;display:flex;flex-direction:column;gap:8px}
+.tg-brand{display:flex;align-items:center;gap:0;font-size:19px;font-weight:850;letter-spacing:-.055em;color:#fff;white-space:nowrap}
+.tg-brand span{color:#70b5ff}.tg-brand small{margin-left:8px;font-size:10px;letter-spacing:.04em;background:#245ac8;padding:3px 6px;border-radius:5px}
+.tg-desktop-brand{padding:0 12px 22px}.tg-nav-heading{font-size:10px;font-weight:700;letter-spacing:.12em;color:#92a5c3;padding:10px 12px 6px}
+.tg-sidebar nav{display:grid;gap:4px}.tg-nav-link{min-height:44px;display:flex;align-items:center;gap:11px;border-radius:8px;padding:10px 12px;color:#b9c9df;font-size:13px;font-weight:600}
+.tg-nav-link:hover,.tg-nav-link[aria-current=page]{color:white;background:#263e65}.tg-nav-link[aria-current=page]{box-shadow:inset 3px 0 #79b6ff}
+.tg-sidebar-footer{margin-top:auto;display:grid;gap:8px}.tg-sidebar-footer button{min-height:44px;text-align:left}
+.tg-main{min-width:0}.tg-topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:64px;padding:12px 32px;border-bottom:1px solid var(--tg-line);background:#fff;font-size:13px;color:#54647b}.tg-breadcrumb{font-weight:700;color:#14233b}.tg-account{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg-mobile-header{display:none}.tg-skip{position:absolute;top:-100px;left:12px;z-index:20;background:#fff;color:#164bb4;padding:12px}.tg-skip:focus{top:8px}
+.tg-eyebrow{font-size:11px;color:#1d4ed8;font-weight:800;letter-spacing:.13em}
+.tg-panel{background:white;border:1px solid var(--tg-line);border-radius:12px;padding:20px;box-shadow:0 2px 6px #11284906}
+.tg-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#2057c5;color:white;font-weight:700;font-size:14px;min-height:44px;padding:10px 16px;border-radius:8px}.tg-primary:hover{background:#17439d}
+.tg-module{display:block;transition:border-color .15s,box-shadow .15s}.tg-module:hover{border-color:#79a5f4;box-shadow:0 4px 14px #1240a012}.tg-module-icon{background:#eaf1ff;color:#1d4ed8;border-radius:10px;padding:10px}
+.tg-notice{margin-top:16px;border:1px solid #f0c48a;background:#fff5e7;color:#854d0e;border-radius:8px;padding:12px}
+.tg-main .text-slate-400,.tg-main .text-slate-500{color:#586982}.tg-main .text-slate-300{color:#354861}.tg-main .text-sky-300,.tg-main .text-sky-200{color:#1d4ed8}
+.tg-main [class*="bg-slate-900"],.tg-main [class*="bg-slate-950"],.tg-main .bg-slate-800{background:#fff;color:#14233b}
+.tg-main [class*="border-slate-"]{border-color:var(--tg-line)}.tg-main .divide-slate-800>:not([hidden])~:not([hidden]){border-color:var(--tg-line)}
+.tg-main input,.tg-main select,.tg-main textarea{color:#14233b;background:white;min-width:0;max-width:100%;border-color:#b8c5d6}
+.tg-main input:not([type=checkbox]):not([type=radio]),.tg-main select,.tg-main button{min-height:44px}
+.tg-main .bg-blue-950{background:#e9f1ff;color:#17439d}.tg-main .bg-amber-950{background:#fff2d8;color:#854d0e}.tg-main .bg-red-950{background:#feecec;color:#991b1b}
+.tg-main .overflow-hidden{overflow-x:auto}.tg-main table{font-variant-numeric:tabular-nums}
+.tg-workspace :focus-visible{outline:3px solid #3673e2;outline-offset:3px}
+@media(max-width:800px){.tg-workspace{display:block}.tg-mobile-header{display:flex;position:sticky;top:0;z-index:12;justify-content:space-between;align-items:center;padding:12px 18px;background:#101e35;color:white;min-height:60px}.tg-mobile-header button{display:grid;place-items:center;min-width:44px;min-height:44px}.tg-sidebar{display:none;position:sticky;top:68px;height:auto;max-height:calc(100dvh - 68px);z-index:11}.tg-sidebar-open{display:flex}.tg-desktop-brand{display:none}.tg-topbar{min-height:50px;padding:12px 18px}.tg-panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
