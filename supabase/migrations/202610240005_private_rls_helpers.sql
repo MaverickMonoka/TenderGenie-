@@ -39,9 +39,16 @@ as $$ select exists (
     and cm.deleted_at is null
 ); $$;
 
+revoke execute on function private.is_company_member(uuid) from public, anon;
+revoke execute on function private.has_company_role(uuid, text[]) from public, anon;
+revoke execute on function private.has_company_role(uuid, public.company_role[]) from public, anon;
+
 grant execute on function private.is_company_member(uuid) to authenticated, service_role;
 grant execute on function private.has_company_role(uuid, text[]) to authenticated, service_role;
 grant execute on function private.has_company_role(uuid, public.company_role[]) to authenticated, service_role;
+
+-- Deparse policy expressions with public excluded from search_path.
+set local search_path = pg_catalog;
 
 do $$
 declare p record; new_qual text; new_check text; role_list text; policy_sql text;
@@ -60,6 +67,9 @@ begin
     new_qual := replace(replace(p.qual, 'public.has_company_role', 'private.has_company_role'), 'public.is_company_member', 'private.is_company_member');
     new_check := replace(replace(p.with_check, 'public.has_company_role', 'private.has_company_role'), 'public.is_company_member', 'private.is_company_member');
     role_list := array_to_string(p.roles, ', ');
+    if p.schemaname = 'public' and p.tablename = 'tender_alerts' and p.roles = array['public']::name[] then
+      role_list := 'authenticated';
+    end if;
     execute format('drop policy %I on %I.%I', p.policyname, p.schemaname, p.tablename);
     policy_sql := format('create policy %I on %I.%I as %s for %s to %s',
       p.policyname, p.schemaname, p.tablename, lower(p.permissive), p.cmd, role_list);
@@ -72,3 +82,10 @@ end $$;
 revoke execute on function public.is_company_member(uuid) from public, anon, authenticated;
 revoke execute on function public.has_company_role(uuid, text[]) from public, anon, authenticated;
 revoke execute on function public.has_company_role(uuid, public.company_role[]) from public, anon, authenticated;
+
+-- Fail atomically if any policy still depends on an exposed helper.
+do $$ begin
+  if exists (select 1 from pg_depend d join pg_proc f on f.oid=d.refobjid join pg_namespace n on n.oid=f.pronamespace where d.classid='pg_policy'::regclass and d.refclassid='pg_proc'::regclass and n.nspname='public' and f.proname in ('is_company_member','has_company_role')) then
+    raise exception 'Policy still depends on exposed membership helper';
+  end if;
+end $$;
