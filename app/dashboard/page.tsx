@@ -2,6 +2,7 @@ import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
 
 const modules = [
+  { title: "Engineering Toolkit", description: "Calculate civil and building quantities, plant productivity and tender pricing.", href: "/dashboard/engineering", label: "Open engineering calculators" },
   { title: "Tender Radar", description: "Track opportunities, sources, eligibility and closing deadlines.", href: "/dashboard/tenders", label: "Open tender register" },
   { title: "QS & Estimating", description: "BOQs, cost build-ups, overheads, profit and commercial review.", href: "/dashboard/estimating", label: "Open estimator" },
   { title: "Construction Rate Library", description: "Store ZAR rates with supplier quotes, historical sources, validity and assumptions.", href: "/dashboard/rates", label: "Manage sourced rates" },
