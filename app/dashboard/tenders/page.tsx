@@ -19,7 +19,8 @@ function screenOpportunity(o: Opportunity, company?: Company) {
   const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   const text=normalize([o.title,...o.categories].join(" "));
   const terms=(company?.service_categories||[]).map(normalize).filter(t=>t.length>2);
-  const matches=terms.filter(t=>(" "+text+" ").includes(" "+t+" "));
+  const aliases:Record<string,string[]>={"construction":["refurbishment","renovation","building works","building construction"],"civil engineering":["roadworks","roads","earthworks","stormwater","water infrastructure"],"it hardware":["laptops","computers","printers","computer equipment"],"stationery":["office supplies","stationery"],"furniture":["office furniture","desks","chairs"]};
+  const matches=terms.filter(t=>[t,...(aliases[t]||[])].some(k=>(" "+text+" ").includes(" "+k+" ")));
   const required=[...o.title.toUpperCase().matchAll(/\b([1-9])\s*(CE|GB|EB|EP|ME|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|SM|SN|SO|SQ)\b/g)];
   const held=[...(company?.cidb_categories||[]),company?.cidb_grade||""].join(" ").toUpperCase();
   const explicit=[...held.matchAll(/\b([1-9])\s*([A-Z]{2})\b/g)];
@@ -67,6 +68,13 @@ export default function TenderRadarPage() {
     setFeedBusy(true);setFeedError("");
     const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network","/api/discovery/catalogue"]:[])];
     try{
+      if(page===1){
+        try{
+          const cached=await fetch("/api/discovery/catalogue",{signal});
+          const snapshot=await cached.json();
+          if(!signal?.aborted&&cached.ok&&Array.isArray(snapshot.opportunities))setFeed(snapshot.opportunities.filter((o:Opportunity)=>Date.parse(o.closing)>Date.now()));
+        }catch{}
+      }
       const results=await Promise.allSettled(urls.map(async url=>{
         const res=await fetch(url,{signal});const data=await res.json();
         if(!res.ok||!Array.isArray(data.opportunities))throw Error(data.error||"Source unavailable");
@@ -75,7 +83,7 @@ export default function TenderRadarPage() {
       if(signal?.aborted)return;
       const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
       const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
-      setFeed(prev=>[...new Map([...(page===1?[]:prev),...records].map(o=>[o.id,o])).values()]);
+      setFeed(prev=>[...new Map([...prev,...records.filter(o=>Date.parse(o.closing)>Date.now())].filter(o=>Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
       setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
       setFeedError(failures.join("; "));
     }finally{if(!signal?.aborted)setFeedBusy(false);}
