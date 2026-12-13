@@ -11,7 +11,8 @@ const modules=[
  {title:"Rate Library",description:"Manage sourced ZAR rates and assumptions.",href:"/dashboard/rates",icon:BookOpen},
  {title:"Proposals & Submission",description:"Control approvals and submission records.",href:"/dashboard/proposals",icon:FileCheck2},
  {title:"Document Vault",description:"Keep tender documents and company evidence private.",href:"/dashboard/documents",icon:FolderLock},
- {title:"Company Profile",description:"Maintain CIDB, CSD and registration details.",href:"/dashboard/company",icon:Building2}
+ {title:"Company Profile",description:"Maintain CIDB, CSD and registration details.",href:"/dashboard/company",icon:Building2},
+ {title:"Subscription Billing",description:"Manage your subscription and PayFast checkout.",href:"/dashboard/billing",icon:ShieldCheck}
 ];
 type Company={id:string;name:string};
 type Deadline={id:string;title:string;closing_at:string;status:string};
