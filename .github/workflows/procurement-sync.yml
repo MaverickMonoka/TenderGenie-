@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/treasury-discovery]
-    paths: ['.github/workflows/procurement-sync.yml']
+    paths: ['.github/workflows/procurement-sync.yml', 'app/api/discovery/network/route.ts', 'app/api/discovery/treasury/route.ts']
 permissions:
   contents: write
 concurrency:
