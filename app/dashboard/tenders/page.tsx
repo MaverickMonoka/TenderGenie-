@@ -14,6 +14,18 @@ type Tender = {
 };
 const states = ["discovered","screening","qualified","no_bid","bid_approved","estimating","compliance","proposal","ready_for_approval","submitted","awarded","unsuccessful","cancelled","closed"];
 
+function screenOpportunity(o: Opportunity, company?: Company) {
+  const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const text=normalize([o.title,...o.categories].join(" "));
+  const terms=(company?.service_categories||[]).map(normalize).filter(t=>t.length>2);
+  const matches=terms.filter(t=>(" "+text+" ").includes(" "+t+" "));
+  const required=[...o.title.toUpperCase().matchAll(/\b([1-9])\s*(CE|GB|EB|EP|ME|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|SM|SN|SO|SQ)\b/g)];
+  const held=[...(company?.cidb_categories||[]),company?.cidb_grade||""].join(" ").toUpperCase();
+  const explicit=[...held.matchAll(/\b([1-9])\s*([A-Z]{2})\b/g)];
+  const cidb=required.length===0?"Not stated in title":required.every(r=>explicit.some(h=>h[2]===r[2]&&Number(h[1])>=Number(r[1])))?"Recorded grades cover title indicators":"Review required grades";
+  return {matches,cidb,score:matches.length,csd:company?.csd_number?"CSD recorded":"CSD not recorded"};
+}
+
 function dateLabel(value: string | null) {
   if (!value) return "Not provided";
   const date = new Date(value);
@@ -47,6 +59,9 @@ export default function TenderRadarPage() {
   const [feedBusy,setFeedBusy]=useState(false);
   const [feedError,setFeedError]=useState("");
   const [keyword,setKeyword]=useState("");
+  const [matchedOnly,setMatchedOnly]=useState(false);
+  const selectedCompany=companies.find(c=>c.id===companyId);
+  const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
   async function discover(page=1){
     setFeedBusy(true);setFeedError("");
     try{
@@ -153,9 +168,10 @@ export default function TenderRadarPage() {
           <p className="mt-2 text-sm">Source: National Treasury eTender, CC BY 4.0. Recent releases only; verify amendments and requirements before bidding.</p>
           <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
           {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
-          {feed.filter(o=>[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(o=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
+          <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service-category matches only</label>
+          {rankedFeed.filter(({o,fit})=>(!matchedOnly||fit.score>0)&&[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(({o,fit})=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
             <h3 className="font-bold">{o.title}</h3><p className="text-sm">{o.buyer} · {o.reference} · Closing {dateLabel(o.closing)}</p>
-            <p className="text-xs">Eligibility requires document review.</p>
+            <p className="text-xs">Service fit: {fit.matches.join(", ")||"No direct keyword match"} · CIDB: {fit.cidb} · {fit.csd}. Preliminary screening only; verify tender documents and preference points.</p>
             <div className="flex flex-wrap gap-3 mt-2"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source notice</a>{o.documents.map((d,i)=><a key={i} href={d.url} target="_blank" rel="noreferrer" className="underline">{d.title||"Tender document"}</a>)}</div>
             <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince("");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
           </article>)}
