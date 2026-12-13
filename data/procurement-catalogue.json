@@ -4,18 +4,34 @@
     {
       "id": "SAHPRA:SAHPRA2026/ OFFICE REFURBISHMENT AT SAHPRA HEAD OFFICES /RFQ00950",
       "reference": "SAHPRA2026/ OFFICE REFURBISHMENT AT SAHPRA HEAD OFFICES /RFQ00950",
-      "title": "REQUEST FOR QUOTATION FOR PROCUREMENT OF OFFICE REFURBISHMENT AT SAHPRA HEAD OFFICES Where bid documents can be obtained: The bid document can be downloaded in a PDF format on the SAHPRA website on the following link: https://www.sahpra.org.za/tenders , and then selecting the “Advertised RFQs” tab. No hard copies of the bid document will be made available. Compulsory Site Visit: 11 January 2027 at 10:00am – 13:00pm Address: 2nd Floor Building A Loftus Park Kirkness Street Arcadia Pretoria Delivery of Bids: Bids are to be sent via email to Malose.Teffo@sahpra.org.za before the closing time. No posted or late bids will be considered. Queries can be addressed to : Malose Teffo: Malose.Teffo@sahpra.org.za",
+      "title": "REQUEST FOR QUOTATION FOR PROCUREMENT OF OFFICE REFURBISHMENT AT SAHPRA HEAD OFFICES",
       "buyer": "SAHPRA",
       "closing": "2027-01-15T09:00:00.000Z",
       "categories": [],
       "documents": [
         {
-          "url": "https://sahpraza.sharepoint.com/:b:/r/sites/SAHPRAwebsitePublicDocuments/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FSAHPRAwebsitePublicDocuments%2FShared%20Documents%2FTenders%2FAdverts%2F2026%2FDecember%2FREQ00950%20%2DOFFICE%20REFURBISHMENT%20AT%20SAHPRA%20HEAD%20OFFICES%20%2Epdf&#038;parent=%2Fsites%2FSAHPRAwebsitePublicDocuments%2FShared%20Documents%2FTenders%2FAdverts%2F2026%2FDecember&#038;p=true&#038;share=cQoQw8XeCdqGRqcEMa%5Fu1c2OEgUDIdB9QvPx5gZgZuz5u2uvEw",
+          "url": "https://sahpraza.sharepoint.com/:b:/r/sites/SAHPRAwebsitePublicDocuments/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FSAHPRAwebsitePublicDocuments%2FShared%20Documents%2FTenders%2FAdverts%2F2026%2FDecember%2FREQ00950%20%2DOFFICE%20REFURBISHMENT%20AT%20SAHPRA%20HEAD%20OFFICES%20%2Epdf&parent=%2Fsites%2FSAHPRAwebsitePublicDocuments%2FShared%20Documents%2FTenders%2FAdverts%2F2026%2FDecember&p=true&share=cQoQw8XeCdqGRqcEMa%5Fu1c2OEgUDIdB9QvPx5gZgZuz5u2uvEw",
           "title": "Request for Quotation"
         }
       ],
       "source": "SAHPRA",
       "sourceUrl": "https://www.sahpra.org.za/tenders/"
+    },
+    {
+      "id": "Eskom:E3611GXR",
+      "reference": "E3611GXR",
+      "title": "Eskom RFQ E3611GXR — amended submission deadline",
+      "buyer": "Eskom",
+      "closing": "2027-01-19T08:00:00.000Z",
+      "categories": [],
+      "documents": [
+        {
+          "title": "Official amendment and clarification",
+          "url": "https://www.etenders.gov.za/home/Download/?blobName=0b760616-646c-44bc-a515-c1e675adbe0a.pdf&downloadedFileName=Eskom+RFQ+E3611GXR+-+Briefing+Note+No.+1+-+Amendments+and+Clarification+Responses+20261105.pdf"
+        }
+      ],
+      "source": "National Treasury eTender (manual verification)",
+      "sourceUrl": "https://www.etenders.gov.za/home/Download/?blobName=0b760616-646c-44bc-a515-c1e675adbe0a.pdf&downloadedFileName=Eskom+RFQ+E3611GXR+-+Briefing+Note+No.+1+-+Amendments+and+Clarification+Responses+20261105.pdf"
     }
   ]
 }
