@@ -11,6 +11,8 @@ type Company = {
   registration_number: string | null;
   tax_number: string | null;
   cidb_grade: string | null;
+  bbbee_level: number | null;
+  bbbee_expiry_date: string | null;
   csd_number: string | null;
   province: string | null;
   service_categories: string[] | null;
@@ -23,6 +25,8 @@ export default function CompanyProfilePage() {
   const [registration, setRegistration] = useState("");
   const [tax, setTax] = useState("");
   const [cidb, setCidb] = useState("");
+  const [bee,setBee]=useState("");
+  const [beeExpiry,setBeeExpiry]=useState("");
   const [csd, setCsd] = useState("");
   const [province, setProvince] = useState("Limpopo");
   const [categories, setCategories] = useState("Construction, Civil Engineering");
@@ -38,7 +42,7 @@ export default function CompanyProfilePage() {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) { router.replace("/auth?next=/dashboard/company"); return; }
         const { data, error } = await supabase.from("companies")
-          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories")
+          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories,bbbee_level,bbbee_expiry_date")
           .order("created_at", { ascending: true }).limit(1).maybeSingle();
         if (error) throw error;
         if (active && data) {
@@ -47,6 +51,7 @@ export default function CompanyProfilePage() {
           setRegistration(data.registration_number || "");
           setTax(data.tax_number || "");
           setCidb(data.cidb_grade || "");
+          setBee(data.bbbee_level==null?"":String(data.bbbee_level));setBeeExpiry(data.bbbee_expiry_date||"");
           setCsd(data.csd_number || "");
           setProvince(data.province || "Limpopo");
           setCategories((data.service_categories || []).join(", "));
@@ -74,18 +79,20 @@ export default function CompanyProfilePage() {
         registration_number: registration.trim() || null,
         tax_number: tax.trim() || null,
         cidb_grade: cidb.trim() || null,
+        bbbee_level: bee?Number(bee):null,
+        bbbee_expiry_date: beeExpiry||null,
         csd_number: csd.trim() || null,
         province: province || null,
         service_categories: categories.split(",").map(s => s.trim()).filter(Boolean),
       };
       if (company) {
         const { data, error } = await supabase.from("companies").update(payload).eq("id", company.id)
-          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories").single();
+          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories,bbbee_level,bbbee_expiry_date").single();
         if (error) throw error;
         setCompany(data as Company);
       } else {
         const { data, error } = await supabase.from("companies").insert({ ...payload, created_by: user.id })
-          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories").single();
+          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories,bbbee_level,bbbee_expiry_date").single();
         if (error) throw error;
         setCompany(data as Company);
       }
@@ -116,7 +123,7 @@ export default function CompanyProfilePage() {
         <label className="text-sm font-semibold">CIDB grade
           <input value={cidb} onChange={e=>setCidb(e.target.value)} placeholder="e.g. 3CE / 4GB" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
         </label>
-        <label className="text-sm font-semibold">CSD supplier number
+        <label className="text-sm font-semibold">B-BBEE level<select className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3" value={bee} onChange={e=>setBee(e.target.value)}><option value="">Not recorded</option>{[1,2,3,4,5,6,7,8].map(n=><option key={n} value={n}>Level {n}</option>)}</select></label><label className="text-sm font-semibold">B-BBEE evidence expiry<input type="date" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3" value={beeExpiry} onChange={e=>setBeeExpiry(e.target.value)}/></label><label className="text-sm font-semibold">CSD supplier number
           <input value={csd} onChange={e=>setCsd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
         </label>
         <label className="text-sm font-semibold">Primary province
