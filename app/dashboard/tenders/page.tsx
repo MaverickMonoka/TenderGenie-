@@ -65,7 +65,7 @@ export default function TenderRadarPage() {
   const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
   async function discover(page=1,signal?:AbortSignal){
     setFeedBusy(true);setFeedError("");
-    const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network"]:[])];
+    const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network","/api/discovery/catalogue"]:[])];
     try{
       const results=await Promise.allSettled(urls.map(async url=>{
         const res=await fetch(url,{signal});const data=await res.json();
@@ -74,7 +74,7 @@ export default function TenderRadarPage() {
       }));
       if(signal?.aborted)return;
       const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
-      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":"Network unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
+      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
       setFeed(prev=>[...new Map([...(page===1?[]:prev),...records].map(o=>[o.id,o])).values()]);
       setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
       setFeedError(failures.join("; "));
