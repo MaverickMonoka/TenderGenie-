@@ -32,8 +32,8 @@ async function collect(s:{name:string;url:string}){
  const reference=clean(row[ref]||""),description=clean(row[title]||""),closing=closingDate(clean(row[close]||""));
  if(!reference||!description||!closing||!/^(open|active|advertised)$/i.test(clean(row[status]||"")))continue;
  const documents=[];
- for(const a of (row[docs]||"").matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){try{const u=new URL(a[1].replace(/&amp;/g,"&"),s.url);if(u.protocol==="https:")documents.push({url:u.href,title:clean(a[2])});}catch{}}
- opportunities.push({id:s.name+":"+reference,reference,title:description,buyer:s.name,closing,categories:[],documents,source:s.name,sourceUrl:s.url});
+ for(const a of (row[docs]||"").matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){try{const u=new URL(a[1].replace(/&(?:amp|#0*38|#x26);/gi,"&"),s.url);if(u.protocol==="https:")documents.push({url:u.href,title:clean(a[2])});}catch{}}
+ opportunities.push({id:s.name+":"+reference,reference,title:description.split(/Where bid documents|Briefing Session:|Compulsory Site Visit:|Delivery of Bids:/i)[0].trim().slice(0,300),buyer:s.name,closing,categories:[],documents,source:s.name,sourceUrl:s.url});
  }
  }
  return {source:s.name,status:recognized?"parsed":"unsupported_layout",opportunities};
