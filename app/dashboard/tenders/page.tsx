@@ -1,5 +1,6 @@
 "use client";
 
+import procurementSources from "../../../scripts/procurement-sources.json";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -177,6 +178,7 @@ export default function TenderRadarPage() {
         <section className="tg-panel mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Public tender discovery</h2><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
           <p className="mt-2 text-sm">Source: National Treasury eTender, CC BY 4.0. Notices load automatically when a company is selected. Recent releases only; verify amendments and requirements before bidding.</p>
+          <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Direct source access remains available during Treasury outages. Automated extraction from these additional portals is not yet verified.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
           <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
           {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
           <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service-category matches only</label>
