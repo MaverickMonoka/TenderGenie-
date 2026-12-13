@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+  push:
+    branches: [feature/treasury-discovery]
+    paths: ['.github/workflows/procurement-sync.yml']
 permissions:
   contents: write
 concurrency:
@@ -38,6 +41,7 @@ jobs:
           const records=[...new Map([...old.opportunities,...fresh].filter(o=>o.id&&o.title&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()];
           fs.writeFileSync(path,JSON.stringify({checkedAt:new Date().toISOString(),opportunities:records},null,2));
           console.log('Retained open records:',records.length,'Newly retrieved:',fresh.length);
+          if(!fresh.length) throw Error('No live records collected; refusing to report successful population');
           JS
       - name: Persist catalogue
         run: |
