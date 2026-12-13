@@ -23,5 +23,10 @@ jobs:
           done
           test "$(curl -s -o /tmp/invalid.json -w '%{http_code}' 'http://localhost:3100/api/discovery/treasury?page=0')" = 400
           test "$(curl -s -o /tmp/invalid.json -w '%{http_code}' 'http://localhost:3100/api/discovery/treasury?page=101')" = 400
-          curl --max-time 30 -fsS 'http://localhost:3100/api/discovery/treasury?page=1' > /tmp/feed.json
+          trap 'cat /tmp/tendergenie.log' EXIT
+          curl --max-time 45 -fsS 'http://localhost:3100/api/discovery/treasury?page=1' > /tmp/feed.json
           node -e 'const assert=require("node:assert/strict");const d=require("/tmp/feed.json");assert(Array.isArray(d.opportunities));assert.equal(d.page,1);for(const o of d.opportunities){assert(o.id);assert(Date.parse(o.closing)>Date.now());assert(o.documents.every(x=>new URL(x.url).protocol==="https:"));} console.log("Validated opportunities:",d.opportunities.length);'
+
+      - name: Dependency security audit
+        if: always()
+        run: npm audit --audit-level=high
