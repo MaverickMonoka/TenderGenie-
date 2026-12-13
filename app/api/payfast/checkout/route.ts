@@ -24,8 +24,10 @@ export async function POST(req:NextRequest){
  const db=createClient(url,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false}});
  const {data:plan}=await db.from("plan_catalog").select("name,price_cents,currency,billing_interval").eq("code",s.plan_code).eq("is_active",true).single();
  if(!plan||plan.price_cents!==s.price_cents||plan.currency!=="ZAR"||plan.billing_interval!=="monthly")return NextResponse.json({error:"Plan price requires review"},{status:409});
- const origin=process.env.PAYFAST_APP_URL||"https://tenderg.vercel.app";
- if(new URL(origin).protocol!=="https:")throw Error("Invalid return URL");
+ const origin=process.env.PAYFAST_APP_URL;
+ if(!origin||new URL(origin).protocol!=="https:"||new URL(origin).origin!==origin)throw Error("Invalid return URL");
+ const notifyUrl=process.env.PAYFAST_NOTIFY_URL||origin+"/api/payfast/notify";
+ if(new URL(notifyUrl).origin!==origin||!["/api/payfast/notify","/.netlify/functions/payfast-notify"].includes(new URL(notifyUrl).pathname))throw Error("Invalid notification URL");
  // Initial payment is collected now; the next recurring charge is one calendar month later.
  const today=new Date(Date.now()+2*60*60*1000);
  const next=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()+1,1));
@@ -35,7 +37,7 @@ export async function POST(req:NextRequest){
  const {data:order,error:orderError}=await db.from("payfast_orders").insert({subscription_id:s.id,company_id:s.company_id,mode,amount_cents:s.price_cents}).select("id").single();
  if(orderError||!order)return NextResponse.json({error:"Checkout already pending or unavailable. Contact billing support before retrying."},{status:409});
  const amount=(s.price_cents/100).toFixed(2);
- const fields:[string,string][]=[["merchant_id",cfg.merchantId],["merchant_key",cfg.merchantKey],["return_url",origin+"/dashboard/billing?returned=1"],["cancel_url",origin+"/dashboard/billing?cancelled=1"],["notify_url",origin+"/api/payfast/notify"],["m_payment_id",order.id],["amount",amount],["item_name","TenderGenie "+plan.name],["subscription_type","1"],["billing_date",billingDate],["recurring_amount",amount],["frequency","3"],["cycles","0"]];
+ const fields:[string,string][]=[["merchant_id",cfg.merchantId],["merchant_key",cfg.merchantKey],["return_url",origin+"/dashboard/billing?returned=1"],["cancel_url",origin+"/dashboard/billing?cancelled=1"],["notify_url",notifyUrl],["m_payment_id",order.id],["amount",amount],["item_name","TenderGenie "+plan.name],["subscription_type","1"],["billing_date",billingDate],["recurring_amount",amount],["frequency","3"],["cycles","0"]];
  return NextResponse.json({action:cfg.host+"/eng/process",fields:[...fields,["signature",signature(fields,cfg.passphrase)]]});
  }catch{return NextResponse.json({error:"Billing configuration unavailable"},{status:503});}
 }
