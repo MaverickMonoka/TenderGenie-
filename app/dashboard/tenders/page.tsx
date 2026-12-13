@@ -63,26 +63,27 @@ export default function TenderRadarPage() {
   const [matchedOnly,setMatchedOnly]=useState(false);
   const selectedCompany=companies.find(c=>c.id===companyId);
   const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
-  async function discover(page=1){
+  async function discover(page=1,signal?:AbortSignal){
     setFeedBusy(true);setFeedError("");
+    const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network"]:[])];
     try{
-      const res=await fetch("/api/discovery/treasury?page="+page);
-      const data=await res.json();
-      if(!res.ok||!Array.isArray(data.opportunities))throw new Error(data.error||"Feed unavailable");
-      setFeed(prev=>page===1?data.opportunities:[...new Map([...prev,...data.opportunities as Opportunity[]].map(o=>[o.id,o])).values()]);
-      setFeedPage(page);setFeedMore(Boolean(data.hasMore));
-    }catch(e){setFeedError(e instanceof Error?e.message:"Feed unavailable");}
-    finally{setFeedBusy(false);}
+      const results=await Promise.allSettled(urls.map(async url=>{
+        const res=await fetch(url,{signal});const data=await res.json();
+        if(!res.ok||!Array.isArray(data.opportunities))throw Error(data.error||"Source unavailable");
+        return data;
+      }));
+      if(signal?.aborted)return;
+      const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
+      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":"Network unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
+      setFeed(prev=>[...new Map([...(page===1?[]:prev),...records].map(o=>[o.id,o])).values()]);
+      setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
+      setFeedError(failures.join("; "));
+    }finally{if(!signal?.aborted)setFeedBusy(false);}
   }
   useEffect(()=>{
     if(!companyId)return;
     const controller=new AbortController();
-    setFeedBusy(true);setFeedError("");
-    fetch("/api/discovery/treasury?page=1",{signal:controller.signal}).then(async res=>{
-      const data=await res.json();
-      if(!res.ok||!Array.isArray(data.opportunities))throw new Error(data.error||"Treasury feed unavailable");
-      if(!controller.signal.aborted){setFeed(data.opportunities);setFeedPage(1);setFeedMore(Boolean(data.hasMore));}
-    }).catch(e=>{if(!controller.signal.aborted)setFeedError(e instanceof Error?e.message:"Treasury feed unavailable");}).finally(()=>{if(!controller.signal.aborted)setFeedBusy(false);});
+    void discover(1,controller.signal);
     return ()=>controller.abort();
   },[companyId]);
   const [now, setNow] = useState<number | null>(null);
@@ -168,7 +169,7 @@ export default function TenderRadarPage() {
       <Link href="/dashboard" className="text-sm font-semibold text-sky-300">← Workspace</Link>
       <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-sky-300">Tender Radar</p>
       <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Tender discovery & deadlines</h1>
-      <p className="mt-3 max-w-3xl text-slate-400">Capture and track tender opportunities, clarification deadlines, closing dates and qualification status. Discover public Treasury notices or register your own opportunities.</p>
+      <p className="mt-3 max-w-3xl text-slate-400">Capture and track tender opportunities, clarification deadlines, closing dates and qualification status. Discover public procurement notices across official sources or register your own opportunities.</p>
       {loading ? <p className="mt-8 text-slate-400">Loading opportunities…</p> : companies.length === 0 ? <section className="mt-8 rounded-xl border border-slate-700 p-6"><p>Create a company profile before tracking tenders.</p><Link className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-bold" href="/dashboard/company">Company profile</Link></section> : <>
         <div className="mt-7 flex flex-wrap items-center gap-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4">
           <label className="text-sm font-semibold">Company <select value={companyId} onChange={e=>changeCompany(e.target.value)} className="ml-2 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2">{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
@@ -177,8 +178,8 @@ export default function TenderRadarPage() {
         </div>
         <section className="tg-panel mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Public tender discovery</h2><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
-          <p className="mt-2 text-sm">Source: National Treasury eTender, CC BY 4.0. Notices load automatically when a company is selected. Recent releases only; verify amendments and requirements before bidding.</p>
-          <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Direct source access remains available during Treasury outages. Automated extraction from these additional portals is not yet verified.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
+          <p className="mt-2 text-sm">Sources: National Treasury and official public procurement portals. Notices load automatically. Coverage varies by source; verify amendments and requirements before bidding.</p>
+          <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Direct source access remains available during Treasury outages. Structured-table extraction is enabled experimentally; unsupported or unavailable sources are reported separately.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
           <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
           {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
           <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service-category matches only</label>
