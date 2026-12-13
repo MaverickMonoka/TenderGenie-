@@ -16,22 +16,6 @@
       ],
       "source": "SAHPRA",
       "sourceUrl": "https://www.sahpra.org.za/tenders/"
-    },
-    {
-      "id": "Eskom:E3611GXR",
-      "reference": "E3611GXR",
-      "title": "Eskom RFQ E3611GXR — amended submission deadline",
-      "buyer": "Eskom",
-      "closing": "2027-01-19T08:00:00.000Z",
-      "categories": [],
-      "documents": [
-        {
-          "title": "Official amendment and clarification",
-          "url": "https://www.etenders.gov.za/home/Download/?blobName=0b760616-646c-44bc-a515-c1e675adbe0a.pdf&downloadedFileName=Eskom+RFQ+E3611GXR+-+Briefing+Note+No.+1+-+Amendments+and+Clarification+Responses+20261105.pdf"
-        }
-      ],
-      "source": "National Treasury eTender (manual verification)",
-      "sourceUrl": "https://www.etenders.gov.za/home/Download/?blobName=0b760616-646c-44bc-a515-c1e675adbe0a.pdf&downloadedFileName=Eskom+RFQ+E3611GXR+-+Briefing+Note+No.+1+-+Amendments+and+Clarification+Responses+20261105.pdf"
     }
   ]
 }
