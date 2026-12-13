@@ -7,6 +7,7 @@ function closingDate(s:string){
  const m=s.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\s*(?:at\s*)?(\d{1,2})[:h](\d{2})\s*(am|pm)?/i);
  if(!m)return null;
  let h=Number(m[4]);if(m[6])h=h%12+(m[6].toLowerCase()==="pm"?12:0);
+ if(h>23||+m[5]>59||+m[2]<1||+m[2]>12||+m[1]<1||+m[1]>new Date(Date.UTC(+m[3],+m[2],0)).getUTCDate())return null;
  const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1],h-2,+m[5]));
  return Number.isFinite(d.getTime())&&d.getTime()>Date.now()?d.toISOString():null;
 }
@@ -39,6 +40,7 @@ async function collect(s:{name:string;url:string}){
  }catch(e){return {source:s.name,status:"unavailable",opportunities:[],error:e instanceof Error?e.message:"Unknown error"};}
 }
 export async function GET(){
- const results=await Promise.all(sources.map(collect));
+ const results: Awaited<ReturnType<typeof collect>>[]=[];
+ for(let i=0;i<sources.length;i+=5) results.push(...await Promise.all(sources.slice(i,i+5).map(collect)));
  return NextResponse.json({opportunities:results.flatMap(r=>r.opportunities),sources:results.map(({source,status})=>({source,status})),coverage:"Structured public HTML tables only; unsupported layouts are not empty feeds."});
 }
