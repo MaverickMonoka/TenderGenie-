@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Company = { id: string; name: string; province: string | null; service_categories: string[] | null; cidb_categories: string[] | null; cidb_grade: string | null; csd_number: string | null; registration_number: string | null };
+type Opportunity = {id:string;reference:string;title:string;buyer:string;closing:string;categories:string[];documents:{title?:string;url:string}[];source:string;sourceUrl:string};
 type Tender = {
   id: string; company_id: string; source_name: string; source_url: string | null; reference_number: string | null;
   title: string; buyer_name: string | null; description: string | null; province: string | null; categories: string[];
@@ -40,6 +41,23 @@ export default function TenderRadarPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [feed,setFeed]=useState<Opportunity[]>([]);
+  const [feedPage,setFeedPage]=useState(1);
+  const [feedMore,setFeedMore]=useState(false);
+  const [feedBusy,setFeedBusy]=useState(false);
+  const [feedError,setFeedError]=useState("");
+  const [keyword,setKeyword]=useState("");
+  async function discover(page=1){
+    setFeedBusy(true);setFeedError("");
+    try{
+      const res=await fetch("/api/discovery/treasury?page="+page);
+      const data=await res.json();
+      if(!res.ok||!Array.isArray(data.opportunities))throw new Error(data.error||"Feed unavailable");
+      setFeed(prev=>page===1?data.opportunities:[...new Map([...prev,...data.opportunities as Opportunity[]].map(o=>[o.id,o])).values()]);
+      setFeedPage(page);setFeedMore(Boolean(data.hasMore));
+    }catch(e){setFeedError(e instanceof Error?e.message:"Feed unavailable");}
+    finally{setFeedBusy(false);}
+  }
   const [now, setNow] = useState<number | null>(null);
 
   async function loadTenders(id: string) {
@@ -99,7 +117,7 @@ export default function TenderRadarPage() {
       if (error) throw error;
       setTitle(""); setBuyer(""); setSourceUrl(""); setReference(""); setDescription(""); setClosing(""); setClarification("");
       await loadTenders(companyId);
-      setNotice("Tender record saved. This is a manual record; automated tender-source ingestion is not configured yet.");
+      setNotice("Tender record saved. Verify the source notice and eligibility before bidding.");
     } catch (e) { setNotice(e instanceof Error ? e.message : "Unable to save tender."); }
     finally { setBusy(false); }
   }
@@ -123,13 +141,26 @@ export default function TenderRadarPage() {
       <Link href="/dashboard" className="text-sm font-semibold text-sky-300">← Workspace</Link>
       <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-sky-300">Tender Radar</p>
       <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Tender discovery & deadlines</h1>
-      <p className="mt-3 max-w-3xl text-slate-400">Capture and track tender opportunities, clarification deadlines, closing dates and qualification status. Tender records entered here are manual until approved public-source connectors are configured.</p>
+      <p className="mt-3 max-w-3xl text-slate-400">Capture and track tender opportunities, clarification deadlines, closing dates and qualification status. Discover public Treasury notices or register your own opportunities.</p>
       {loading ? <p className="mt-8 text-slate-400">Loading opportunities…</p> : companies.length === 0 ? <section className="mt-8 rounded-xl border border-slate-700 p-6"><p>Create a company profile before tracking tenders.</p><Link className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-bold" href="/dashboard/company">Company profile</Link></section> : <>
         <div className="mt-7 flex flex-wrap items-center gap-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4">
           <label className="text-sm font-semibold">Company <select value={companyId} onChange={e=>changeCompany(e.target.value)} className="ml-2 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2">{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <span className="rounded-full bg-blue-950 px-3 py-1 text-sm text-blue-200">{tenders.length} tracked</span>
           <span className="rounded-full bg-amber-950 px-3 py-1 text-sm text-amber-200">{closingSoon} closing in 7 days</span>
         </div>
+        <section className="tg-panel mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Public tender discovery</h2><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
+          <p className="mt-2 text-sm">Source: National Treasury eTender, CC BY 4.0. Recent releases only; verify amendments and requirements before bidding.</p>
+          <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
+          {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
+          {feed.filter(o=>[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(o=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
+            <h3 className="font-bold">{o.title}</h3><p className="text-sm">{o.buyer} · {o.reference} · Closing {dateLabel(o.closing)}</p>
+            <p className="text-xs">Eligibility requires document review.</p>
+            <div className="flex flex-wrap gap-3 mt-2"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source notice</a>{o.documents.map((d,i)=><a key={i} href={d.url} target="_blank" rel="noreferrer" className="underline">{d.title||"Tender document"}</a>)}</div>
+            <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince("");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
+          </article>)}
+          {feedMore&&<button type="button" disabled={feedBusy} onClick={()=>discover(feedPage+1)} className="tg-primary mt-4">Load more</button>}
+        </section>
         <form onSubmit={addTender} className="mt-6 grid gap-4 rounded-2xl border border-slate-700 bg-slate-900/60 p-6 md:grid-cols-3">
           <h2 className="text-xl font-bold md:col-span-3">Add opportunity</h2>
           <label className="text-sm font-semibold md:col-span-2">Tender title *
