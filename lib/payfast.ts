@@ -1,0 +1,6 @@
+import {createHash,timingSafeEqual} from "node:crypto";
+export function encodePayfast(value:string){return encodeURIComponent(value.trim()).replace(/[!'()*~]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g,"+");}
+export function paymentString(entries:[string,string][],includeEmpty=false){return entries.filter(([k,v])=>k!=="signature"&&(includeEmpty||v.trim()!=="")).map(([k,v])=>k+"="+encodePayfast(v)).join("&");}
+export function signature(entries:[string,string][],passphrase:string,includeEmpty=false){return createHash("md5").update(paymentString(entries,includeEmpty)+"&passphrase="+encodePayfast(passphrase)).digest("hex");}
+export function validSignature(entries:[string,string][],passphrase:string,provided:string){if(!/^[a-f0-9]{32}$/.test(provided))return false;return timingSafeEqual(Buffer.from(signature(entries,passphrase,true)),Buffer.from(provided));}
+export function payfastConfig(){const merchantId=process.env.PAYFAST_MERCHANT_ID,merchantKey=process.env.PAYFAST_MERCHANT_KEY,passphrase=process.env.PAYFAST_PASSPHRASE; if(!merchantId||!merchantKey||!passphrase)throw new Error("PayFast configuration missing");return {merchantId,merchantKey,passphrase,host:process.env.PAYFAST_MODE==="live"?"https://www.payfast.co.za":"https://sandbox.payfast.co.za"};}
