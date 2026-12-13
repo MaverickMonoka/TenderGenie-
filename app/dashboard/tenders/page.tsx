@@ -73,6 +73,17 @@ export default function TenderRadarPage() {
     }catch(e){setFeedError(e instanceof Error?e.message:"Feed unavailable");}
     finally{setFeedBusy(false);}
   }
+  useEffect(()=>{
+    if(!companyId)return;
+    const controller=new AbortController();
+    setFeedBusy(true);setFeedError("");
+    fetch("/api/discovery/treasury?page=1",{signal:controller.signal}).then(async res=>{
+      const data=await res.json();
+      if(!res.ok||!Array.isArray(data.opportunities))throw new Error(data.error||"Treasury feed unavailable");
+      if(!controller.signal.aborted){setFeed(data.opportunities);setFeedPage(1);setFeedMore(Boolean(data.hasMore));}
+    }).catch(e=>{if(!controller.signal.aborted)setFeedError(e instanceof Error?e.message:"Treasury feed unavailable");}).finally(()=>{if(!controller.signal.aborted)setFeedBusy(false);});
+    return ()=>controller.abort();
+  },[companyId]);
   const [now, setNow] = useState<number | null>(null);
 
   async function loadTenders(id: string) {
@@ -165,7 +176,7 @@ export default function TenderRadarPage() {
         </div>
         <section className="tg-panel mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Public tender discovery</h2><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
-          <p className="mt-2 text-sm">Source: National Treasury eTender, CC BY 4.0. Recent releases only; verify amendments and requirements before bidding.</p>
+          <p className="mt-2 text-sm">Source: National Treasury eTender, CC BY 4.0. Notices load automatically when a company is selected. Recent releases only; verify amendments and requirements before bidding.</p>
           <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
           {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
           <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service-category matches only</label>
