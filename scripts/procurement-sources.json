@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Treasury",
+    "url": "https://www.etenders.gov.za/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Treasury archives",
+    "url": "https://data.etenders.gov.za/Home/ReleasesFiles",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Eskom",
+    "url": "https://tenderbulletin.eskom.co.za/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Transnet",
+    "url": "https://esupplierportal.transnet.net/portal/advertisedTenders",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "SANRAL",
+    "url": "https://www.nra.co.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "PRASA",
+    "url": "https://www.prasa.com/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "DBSA",
+    "url": "https://www.dbsa.org/procurement",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "IDC",
+    "url": "https://www.idc.co.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Magalies Water",
+    "url": "https://www.magalieswater.co.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Rand Water",
+    "url": "https://www.randwater.co.za/availabletenders.php",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "SAHPRA",
+    "url": "https://www.sahpra.org.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Denel",
+    "url": "https://www.denel.co.za/tenders",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Government bulletin",
+    "url": "https://www.gov.za/documents/tender",
+    "mode": "discovery-only",
+    "requiresReview": true
+  }
+]
