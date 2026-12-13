@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import sources from "../../../../scripts/procurement-sources.json";
+export const dynamic="force-dynamic";
+export const maxDuration=60;
+const clean=(s:string)=>s.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+function closingDate(s:string){
+ const m=s.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\s*(?:at\s*)?(\d{1,2})[:h](\d{2})\s*(am|pm)?/i);
+ if(!m)return null;
+ let h=Number(m[4]);if(m[6])h=h%12+(m[6].toLowerCase()==="pm"?12:0);
+ const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1],h-2,+m[5]));
+ return Number.isFinite(d.getTime())&&d.getTime()>Date.now()?d.toISOString():null;
+}
+async function collect(s:{name:string;url:string}){
+ try{
+ const response=await fetch(s.url,{signal:AbortSignal.timeout(12000),redirect:"error",headers:{Accept:"text/html"},next:{revalidate:900}});
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const html=await response.text();
+ const opportunities=[];
+ let recognized=false;
+ for(const table of html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)){
+ const rows=[...table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(r=>[...r[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c=>c[1]));
+ const headers=rows[0]?.map(c=>clean(c).toLowerCase())||[];
+ const ref=headers.findIndex(h=>/reference|tender (no|number)|bid (no|number)|rfq (no|number)/.test(h));
+ const title=headers.findIndex(h=>/description|scope|title/.test(h));
+ const close=headers.findIndex(h=>/closing|deadline/.test(h));
+ const status=headers.findIndex(h=>/status/.test(h));
+ const docs=headers.findIndex(h=>/document|download/.test(h));
+ if([ref,title,close,status].some(i=>i<0))continue;
+ recognized=true;
+ for(const row of rows.slice(1)){
+ const reference=clean(row[ref]||""),description=clean(row[title]||""),closing=closingDate(clean(row[close]||""));
+ if(!reference||!description||!closing||!/^(open|active|advertised)$/i.test(clean(row[status]||"")))continue;
+ const documents=[];
+ for(const a of (row[docs]||"").matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){try{const u=new URL(a[1].replace(/&amp;/g,"&"),s.url);if(u.protocol==="https:")documents.push({url:u.href,title:clean(a[2])});}catch{}}
+ opportunities.push({id:s.name+":"+reference,reference,title:description,buyer:s.name,closing,categories:[],documents,source:s.name,sourceUrl:s.url});
+ }
+ }
+ return {source:s.name,status:recognized?"parsed":"unsupported_layout",opportunities};
+ }catch(e){return {source:s.name,status:"unavailable",opportunities:[],error:e instanceof Error?e.message:"Unknown error"};}
+}
+export async function GET(){
+ const results=await Promise.all(sources.map(collect));
+ return NextResponse.json({opportunities:results.flatMap(r=>r.opportunities),sources:results.map(({source,status})=>({source,status})),coverage:"Structured public HTML tables only; unsupported layouts are not empty feeds."});
+}
