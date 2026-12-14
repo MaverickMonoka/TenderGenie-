@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/treasury-discovery]
-    paths: ['.github/workflows/procurement-sync.yml', 'app/api/discovery/network/route.ts', 'app/api/discovery/treasury/route.ts']
+    paths: ['.github/workflows/procurement-sync.yml', 'app/api/discovery/network/route.ts', 'app/api/discovery/treasury/route.ts', 'scripts/refresh-procurement-catalogue.mjs']
 permissions:
   contents: write
 concurrency:
@@ -14,6 +14,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,23 +27,7 @@ jobs:
           npm run start -- --port 3100 >/tmp/tg.log 2>&1 &
           trap 'cat /tmp/tg.log' EXIT
           for i in $(seq 1 60); do curl -fsS http://localhost:3100/ >/dev/null && break; sleep 2; done
-          mkdir -p data
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          const path='data/procurement-catalogue.json';
-          const old=fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):{opportunities:[]};
-          const results=await Promise.allSettled(['treasury?page=1','network'].map(async p=>{
-            const r=await fetch('http://localhost:3100/api/discovery/'+p,{signal:AbortSignal.timeout(90000)});
-            if(!r.ok)throw Error(p+' HTTP '+r.status);
-            const d=await r.json();if(!Array.isArray(d.opportunities))throw Error('Invalid feed');
-            return d.opportunities;
-          }));
-          const fresh=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
-          const records=[...new Map([...old.opportunities,...fresh].filter(o=>o.id&&o.title&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()];
-          fs.writeFileSync(path,JSON.stringify({checkedAt:new Date().toISOString(),opportunities:records},null,2));
-          console.log('Retained open records:',records.length,'Newly retrieved:',fresh.length);
-          if(!fresh.length) throw Error('No live records collected; refusing to report successful population');
-          JS
+          node scripts/refresh-procurement-catalogue.mjs
       - name: Persist catalogue
         run: |
           git config user.name "TenderGenie collector"

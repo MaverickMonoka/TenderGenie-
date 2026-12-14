@@ -32,7 +32,7 @@ function dateLabel(value: string | null) {
   if (!value) return "Not provided";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Invalid date";
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Johannesburg" })+" SAST";
 }
 
 export default function TenderRadarPage() {
@@ -66,13 +66,14 @@ export default function TenderRadarPage() {
   const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
   async function discover(page=1,signal?:AbortSignal){
     setFeedBusy(true);setFeedError("");
+    let cachedRecords:Opportunity[]=[];
     const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network","/api/discovery/catalogue"]:[])];
     try{
       if(page===1){
         try{
           const cached=await fetch("/api/discovery/catalogue",{signal});
           const snapshot=await cached.json();
-          if(!signal?.aborted&&cached.ok&&Array.isArray(snapshot.opportunities))setFeed(snapshot.opportunities.filter((o:Opportunity)=>Date.parse(o.closing)>Date.now()));
+          if(!signal?.aborted&&cached.ok&&Array.isArray(snapshot.opportunities)){cachedRecords=snapshot.opportunities.filter((o:Opportunity)=>Date.parse(o.closing)>Date.now());setFeed(cachedRecords);}
         }catch{}
       }
       const results=await Promise.allSettled(urls.map(async url=>{
@@ -82,8 +83,9 @@ export default function TenderRadarPage() {
       }));
       if(signal?.aborted)return;
       const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
+      const removedIds=new Set<string>(results.flatMap(r=>r.status==="fulfilled"&&Array.isArray(r.value.removedIds)?r.value.removedIds:[]));
       const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
-      setFeed(prev=>[...new Map([...prev,...records.filter(o=>Date.parse(o.closing)>Date.now())].filter(o=>Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
+      setFeed(prev=>[...new Map([...(page===1?cachedRecords:prev),...records].filter(o=>o.id&&!removedIds.has(o.id)&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
       setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
       setFeedError(failures.join("; "));
     }finally{if(!signal?.aborted)setFeedBusy(false);}

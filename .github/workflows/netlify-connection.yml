@@ -1,0 +1,30 @@
+name: Netlify connection preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: ['consolidation/**']
+    paths: ['.github/workflows/netlify-connection.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - name: Verify authorization and existing site
+        run: |
+          set -euo pipefail
+          if [ -z "${NETLIFY_AUTH_TOKEN:-}" ] || [ -z "${NETLIFY_SITE_ID:-}" ]; then
+            echo "::error::Netlify token or site ID is not configured in GitHub secrets. No deployment was attempted."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 20 -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" > /tmp/site.json
+          node -e 'const s=require("/tmp/site.json"); const host=new URL(s.ssl_url||s.url).hostname; if(host!=="bright-baklava-a9abd8.netlify.app"&&s.name!=="bright-baklava-a9abd8")throw Error("Unexpected Netlify project"); console.log(JSON.stringify({site:s.name,repository:s.build_settings?.repo_path,productionBranch:s.build_settings?.repo_branch,buildCommand:s.build_settings?.cmd,publishDirectory:s.build_settings?.dir},null,2));'
+          rm /tmp/site.json
+      - name: Inspect deployed health
+        run: |
+          curl --fail --silent --show-error --max-time 20 https://bright-baklava-a9abd8.netlify.app/api/health >/tmp/health.json
+          node -e 'const h=require("/tmp/health.json");if(h.application!=="TenderGenie"||!h.supabaseConfigured||h.livePaymentsEnabled!==false)process.exit(1);console.log("Expected TenderGenie health response");'

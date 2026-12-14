@@ -1,0 +1,10 @@
+"use client";
+import {useState} from "react";
+import {simulateCommercial} from "@/lib/commercial-calculator";
+const fields=["Direct cost (R)","Preliminaries (R)","Markup (%)","Risk allowance (%)","Duration (months)","Payment lag (months)","Retention (%)"];
+export default function Commercial(){
+const [v,setV]=useState(["","","20","5","6","2","5"]);
+const model=simulateCommercial(v);
+const money=(n:number)=>n.toLocaleString("en-ZA",{style:"currency",currency:"ZAR"});
+return <main className="mx-auto max-w-6xl p-5"><h1 className="text-3xl font-bold">Commercial risk simulator</h1><p className="my-3 text-slate-400">Model working capital before committing to a tender.</p><div className="grid gap-4 sm:grid-cols-2">{fields.map((f,i)=><label key={f}>{f}<input type="number" min="0" step="any" className="mt-1 block w-full rounded border border-slate-600 bg-slate-900 p-3" value={v[i]} onChange={e=>setV(old=>old.map((x,j)=>j===i?e.target.value:x))}/></label>)}</div>{model?<><div className="my-6 grid gap-3 sm:grid-cols-3">{[["Tender price excl. VAT",model.price],["Peak funding requirement",model.peak],["Retention withheld",model.retention],["Risk-adjusted surplus",model.surplus]].map(([label,n])=><div key={String(label)} className="rounded-xl border border-slate-700 p-4"><p>{label}</p><strong className="text-xl text-sky-300">{money(Number(n))}</strong></div>)}</div><div className="overflow-x-auto"><table className="w-full text-right text-sm"><thead><tr>{["Month","Costs","Receipts","Cumulative cash"].map(x=><th className="p-2" key={x}>{x}</th>)}</tr></thead><tbody>{model.rows.map(r=><tr className="border-t border-slate-700" key={r.month}><td className="p-2">{r.month}</td><td>{money(r.out)}</td><td>{money(r.income)}</td><td>{money(r.balance)}</td></tr>)}</tbody></table></div></>:<p className="my-5">Enter valid amounts, whole months and retention between 0 and 100%.</p>}<p className="my-5 text-sm text-slate-400">Illustrative uniform monthly costs and claims; costs precede receipts within each month. Excludes VAT, financing, escalation, deposits and retention release. Verify against contract payment terms and actual programme.</p></main>
+}
