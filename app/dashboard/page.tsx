@@ -8,6 +8,8 @@ const modules=[
  {title:"Tender Radar",description:"Discover, qualify and track bid deadlines.",href:"/dashboard/tenders",icon:Radar},
  {title:"Compliance",description:"Check mandatory returnables and evidence.",href:"/dashboard/compliance",icon:ShieldCheck},
  {title:"BOQ & Estimating",description:"Build measured quantities and cost estimates.",href:"/dashboard/estimating",icon:Calculator},
+ {title:"Engineering Toolkit",description:"Estimate civil and building quantities, reinforcement and plant productivity.",href:"/dashboard/engineering",icon:Calculator},
+ {title:"Commercial Risk",description:"Model cash flow, retention and peak working capital.",href:"/dashboard/commercial",icon:Calculator},
  {title:"Rate Library",description:"Manage sourced ZAR rates and assumptions.",href:"/dashboard/rates",icon:BookOpen},
  {title:"Proposals & Submission",description:"Control approvals and submission records.",href:"/dashboard/proposals",icon:FileCheck2},
  {title:"Document Vault",description:"Keep tender documents and company evidence private.",href:"/dashboard/documents",icon:FolderLock},
