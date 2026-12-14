@@ -1,5 +1,66 @@
 {
-  "checkedAt": "2026-12-13T14:13:01.793Z",
+  "checkedAt": "2026-12-14T18:17:06.403Z",
+  "lastNewRecordsAt": "2026-12-14T18:17:06.403Z",
+  "sourceStatus": [
+    {
+      "source": "Treasury",
+      "status": "partial",
+      "pages": 5,
+      "error": "Error: HTTP 502"
+    },
+    {
+      "source": "Treasury",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "Treasury archives",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "Eskom",
+      "status": "unavailable"
+    },
+    {
+      "source": "Transnet",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "SANRAL",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "PRASA",
+      "status": "unavailable"
+    },
+    {
+      "source": "DBSA",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "IDC",
+      "status": "unavailable"
+    },
+    {
+      "source": "Magalies Water",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "Rand Water",
+      "status": "unavailable"
+    },
+    {
+      "source": "SAHPRA",
+      "status": "parsed"
+    },
+    {
+      "source": "Denel",
+      "status": "unsupported_layout"
+    },
+    {
+      "source": "Government bulletin",
+      "status": "unavailable"
+    }
+  ],
   "opportunities": [
     {
       "id": "SAHPRA:SAHPRA2026/ OFFICE REFURBISHMENT AT SAHPRA HEAD OFFICES /RFQ00950",
