@@ -1,12 +1,13 @@
 "use client";
 
+import {screenOpportunity} from "@/lib/tender-fit";
 import procurementSources from "../../../scripts/procurement-sources.json";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type Company = { id: string; name: string; province: string | null; service_categories: string[] | null; cidb_categories: string[] | null; cidb_grade: string | null; csd_number: string | null; registration_number: string | null };
+type Company = { id: string; name: string; province: string | null; service_categories: string[] | null; cidb_categories: string[] | null; cidb_grade: string | null; csd_number: string | null; registration_number: string | null; bbbee_level: number | null; bbbee_expiry_date: string | null };
 type Opportunity = {id:string;reference:string;title:string;buyer:string;closing:string;categories:string[];documents:{title?:string;url:string}[];source:string;sourceUrl:string};
 type Tender = {
   id: string; company_id: string; source_name: string; source_url: string | null; reference_number: string | null;
@@ -14,19 +15,6 @@ type Tender = {
   closing_at: string | null; clarification_deadline: string | null; status: string; created_at: string;
 };
 const states = ["discovered","screening","qualified","no_bid","bid_approved","estimating","compliance","proposal","ready_for_approval","submitted","awarded","unsuccessful","cancelled","closed"];
-
-function screenOpportunity(o: Opportunity, company?: Company) {
-  const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  const text=normalize([o.title,...o.categories].join(" "));
-  const terms=(company?.service_categories||[]).map(normalize).filter(t=>t.length>2);
-  const aliases:Record<string,string[]>={"construction":["refurbishment","renovation","building works","building construction"],"civil engineering":["roadworks","roads","earthworks","stormwater","water infrastructure"],"it hardware":["laptops","computers","printers","computer equipment"],"stationery":["office supplies","stationery"],"furniture":["office furniture","desks","chairs"]};
-  const matches=terms.filter(t=>[t,...(aliases[t]||[])].some(k=>(" "+text+" ").includes(" "+k+" ")));
-  const required=[...o.title.toUpperCase().matchAll(/\b([1-9])\s*(CE|GB|EB|EP|ME|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|SM|SN|SO|SQ)\b/g)];
-  const held=[...(company?.cidb_categories||[]),company?.cidb_grade||""].join(" ").toUpperCase();
-  const explicit=[...held.matchAll(/\b([1-9])\s*([A-Z]{2})\b/g)];
-  const cidb=required.length===0?"Not stated in title":required.every(r=>explicit.some(h=>h[2]===r[2]&&Number(h[1])>=Number(r[1])))?"Recorded grades cover title indicators":"Review required grades";
-  return {matches,cidb,score:matches.length,csd:company?.csd_number?"CSD recorded":"CSD not recorded"};
-}
 
 function dateLabel(value: string | null) {
   if (!value) return "Not provided";
@@ -113,7 +101,7 @@ export default function TenderRadarPage() {
         const { data: { user } } = await supabase.auth.getUser();
         setNow(Date.now());
         if (!user) { router.replace("/auth"); return; }
-        const { data, error } = await supabase.from("companies").select("id,name,province,service_categories,cidb_categories,cidb_grade,csd_number,registration_number").order("created_at", { ascending: true });
+        const { data, error } = await supabase.from("companies").select("id,name,province,service_categories,cidb_categories,cidb_grade,csd_number,registration_number,bbbee_level,bbbee_expiry_date").order("created_at", { ascending: true });
         if (error) throw error;
         if (!active) return;
         const list = (data || []) as Company[];
@@ -192,10 +180,10 @@ export default function TenderRadarPage() {
           <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Direct source access remains available during Treasury outages. Structured-table extraction is enabled experimentally; unsupported or unavailable sources are reported separately.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
           <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
           {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
-          <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service-category matches only</label>
-          {rankedFeed.filter(({o,fit})=>(!matchedOnly||fit.score>0)&&[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(({o,fit})=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
+          <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service or CIDB matches only</label>
+          {rankedFeed.filter(({o,fit})=>(!matchedOnly||fit.relevant)&&[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(({o,fit})=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
             <h3 className="font-bold">{o.title}</h3><p className="text-sm">{o.buyer} · {o.reference} · Closing {dateLabel(o.closing)}</p>
-            <p className="text-xs">Service fit: {fit.matches.join(", ")||"No direct keyword match"} · CIDB: {fit.cidb} · {fit.csd}. Preliminary screening only; verify tender documents and preference points.</p>
+            <p className="text-xs">Service fit: {fit.matches.join(", ")||"No direct keyword match"} · CIDB: {fit.cidb} · {fit.csd} · {fit.bee}. Preliminary screening only; verify tender documents and preference points.</p>
             <div className="flex flex-wrap gap-3 mt-2"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source notice</a>{o.documents.map((d,i)=><a key={i} href={d.url} target="_blank" rel="noreferrer" className="underline">{d.title||"Tender document"}</a>)}</div>
             <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince("");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
           </article>)}
