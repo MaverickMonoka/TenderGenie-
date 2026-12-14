@@ -76,5 +76,59 @@
     "url": "https://www.gov.za/documents/tender",
     "mode": "discovery-only",
     "requiresReview": true
+  },
+  {
+    "name": "Durban University of Technology",
+    "url": "https://www.dut.ac.za/tenders/",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Eastern Cape Department of Transport",
+    "url": "https://www.ectransport.gov.za/Tenders.html",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Mangosuthu University of Technology",
+    "url": "https://www.mut.ac.za/tenders-procurement/",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Saldanha Bay Municipality",
+    "url": "https://sbm.gov.za/tenders-r300-000-and-more/",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Department of Forestry, Fisheries and the Environment",
+    "url": "https://www.dffe.gov.za/tenders",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Department of Public Works and Infrastructure",
+    "url": "https://www.publicworks.gov.za/tenders.html",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "National Research Foundation",
+    "url": "https://www.nrf.ac.za/category/procurement/procurement-invitations/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Ngaka Modiri Molema District Municipality",
+    "url": "https://www.nmmdm.gov.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Ephraim Mogale Local Municipality",
+    "url": "https://www.ephraimmogalelm.gov.za/advertised-tenders.php?year=2026",
+    "mode": "discovery-only",
+    "requiresReview": true
   }
 ]
