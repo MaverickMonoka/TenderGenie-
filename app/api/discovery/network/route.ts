@@ -26,7 +26,7 @@ async function collect(s:{name:string;url:string;mode?:string}){
  const headerIndex=rows.findIndex(row=>row.some(c=>/closing|deadline/i.test(clean(c)))&&row.some(c=>/description|scope|title/i.test(clean(c))));
  if(headerIndex<0)continue;
  const headers=rows[headerIndex].map(c=>clean(c).toLowerCase());
- const ref=headers.findIndex(h=>/reference|tender\\s*(no|number|#)|bid\\s*(no|number|#)|rfq\\s*(no|number|#)|^number$/.test(h));
+ const ref=headers.findIndex(h=>/reference|tender\s*(no|number|#)|bid\s*(no|number|#)|rfq\s*(no|number|#)|^number$/.test(h));
  const title=headers.findIndex(h=>/description|scope|title/.test(h));
  const close=headers.findIndex(h=>/closing|deadline/.test(h));
  const status=headers.findIndex(h=>/status/.test(h));
