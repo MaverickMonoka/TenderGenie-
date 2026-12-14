@@ -93,7 +93,7 @@ export default function TenderRadarPage() {
   useEffect(()=>{
     if(!companyId)return;
     const controller=new AbortController();
-    void discover(1,controller.signal);
+    void Promise.resolve().then(()=>{if(!controller.signal.aborted)return discover(1,controller.signal);});
     return ()=>controller.abort();
   },[companyId]);
   const [now, setNow] = useState<number | null>(null);
