@@ -17,6 +17,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: node --experimental-strip-types --test tests/*.test.mjs
+      - run: npm run lint
       - run: npm run build
       - name: Verify application routes
         run: |
