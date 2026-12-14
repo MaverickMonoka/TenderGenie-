@@ -7,7 +7,7 @@ async function read(route,timeout=90000){
  if(!r.ok)throw new Error('HTTP '+r.status);
  const d=await r.json();if(!Array.isArray(d.opportunities))throw new Error('Invalid feed response');return d;
 }
-const jobs=await Promise.allSettled([
+await Promise.allSettled([
  (async()=>{let pages=0,more=true;try{for(let page=1;page<=10&&more;page++){const d=await read('treasury?page='+page,45000);pages++;fresh.push(...d.opportunities);for(const id of d.removedIds||[])removed.add(id);more=Boolean(d.hasMore);}status.push({source:'Treasury',status:more?'partial':'parsed',pages});}catch(e){status.push({source:'Treasury',status:pages?'partial':'unavailable',pages,error:String(e)});}})(),
  (async()=>{try{const d=await read('network');fresh.push(...d.opportunities);status.push(...(d.sources||[]));}catch(e){status.push({source:'Network',status:'unavailable',error:String(e)});}})()
 ]);
