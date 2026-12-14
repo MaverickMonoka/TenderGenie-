@@ -32,7 +32,7 @@ function dateLabel(value: string | null) {
   if (!value) return "Not provided";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Invalid date";
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Johannesburg" })+" SAST";
 }
 
 export default function TenderRadarPage() {
@@ -83,7 +83,7 @@ export default function TenderRadarPage() {
       if(signal?.aborted)return;
       const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
       const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
-      setFeed(prev=>[...new Map([...prev,...records.filter(o=>Date.parse(o.closing)>Date.now())].filter(o=>Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
+      setFeed(prev=>[...new Map([...(page===1?[]:prev),...records].filter(o=>o.id&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
       setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
       setFeedError(failures.join("; "));
     }finally{if(!signal?.aborted)setFeedBusy(false);}
