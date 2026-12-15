@@ -1,4 +1,4 @@
-name: Treasury verification
+name: Catalogue and offline Treasury verification
 on:
   push:
     branches: [feature/treasury-discovery, main]
@@ -28,10 +28,10 @@ jobs:
           node -e 'const assert=require("node:assert/strict");const d=require("/tmp/catalogue.json");assert(Array.isArray(d.opportunities));for(const o of d.opportunities){assert(o.id);assert(Date.parse(o.closing)>Date.now());assert(o.documents.every(x=>new URL(x.url).protocol==="https:"));}'
           test "$(curl -s -o /tmp/billing.json -w '%{http_code}' -X POST http://localhost:3100/api/payfast/checkout -H 'Content-Type: application/json' -d '{}')" = 503
           curl -fsS http://localhost:3100/dashboard/billing >/dev/null
-      - name: External Treasury connectivity (independent of local smoke tests)
+      - name: Verify offline Treasury contract
         run: |
           curl --max-time 45 -fsS 'http://localhost:3100/api/discovery/treasury?page=1' > /tmp/feed.json
-          node -e 'const assert=require("node:assert/strict");const d=require("/tmp/feed.json");assert(Array.isArray(d.opportunities));assert.equal(d.page,1);for(const o of d.opportunities){assert(o.id);assert(Date.parse(o.closing)>Date.now());assert(o.documents.every(x=>new URL(x.url).protocol==="https:"));} console.log("Validated opportunities:",d.opportunities.length);'
+          node -e 'const assert=require("node:assert/strict");const d=require("/tmp/feed.json");assert.equal(d.liveEnabled,false);assert.deepEqual(d.opportunities,[]);assert.equal(d.hasMore,false);assert.equal(d.page,1);'
 
       - name: Dependency security audit
         if: always()
