@@ -1,5 +1,6 @@
 "use client";
 
+import {pricing,schedule} from "@/lib/contractor";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ export default function Estimating() {
   const router = useRouter();
   const [rows, setRows] = useState(seed);
   const [oh, setOh] = useState(10);
+  const [vat,setVat]=useState(false);
   const [profit, setProfit] = useState(10);
   const [projectName, setProjectName] = useState("Tender estimate");
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -30,8 +32,7 @@ export default function Estimating() {
   const [notice, setNotice] = useState("");
 
   const direct = useMemo(() => rows.reduce((s, r) => s + Math.max(0,r.qty) * (Math.max(0,r.material) + Math.max(0,r.labour) + Math.max(0,r.plant) + Math.max(0,r.subcontract)), 0), [rows]);
-  const overheadAmount = direct * Math.max(0,oh) / 100;
-  const tenderTotal = (direct + overheadAmount) * (1 + Math.max(0,profit) / 100);
+  const {overhead:overheadAmount,net:tenderTotal,tax,total}=pricing(direct,Math.max(0,oh),Math.max(0,profit),vat);
 
   async function loadSaved(cid: string) {
     const supabase = getSupabaseBrowserClient();
@@ -57,12 +58,15 @@ export default function Estimating() {
         if (!active) return;
         const list = (data || []) as Company[];
         setCompanies(list);
-        if (list[0]) {
-          setCompanyId(list[0].id);
-          const { data: tenderRows, error: tenderError } = await supabase.from("tenders").select("id,title").eq("company_id",list[0].id).order("closing_at",{ascending:true,nullsFirst:false});
+        const initial=list.find(c=>c.id===new URLSearchParams(window.location.search).get("company")) || list[0];
+        if (initial) {
+          setCompanyId(initial.id);
+          const { data: tenderRows, error: tenderError } = await supabase.from("tenders").select("id,title").eq("company_id",initial.id).order("closing_at",{ascending:true,nullsFirst:false});
           if (tenderError) throw tenderError;
           setTenders((tenderRows || []) as Tender[]);
-          await loadSaved(list[0].id);
+          const bid=new URLSearchParams(window.location.search).get("bid");
+          if(bid && tenderRows?.some(t=>t.id===bid)) setTenderId(bid);
+          await loadSaved(initial.id);
         }
       } catch (e) { if (active) setNotice(e instanceof Error ? e.message : "Unable to load estimator workspace."); }
       finally { if (active) setLoading(false); }
@@ -86,7 +90,7 @@ export default function Estimating() {
   }
 
   async function changeCompany(id:string) {
-    setCompanyId(id);setTenderId("");setTenders([]);setSaved([]);
+    setVat(false);setCompanyId(id);setTenderId("");setTenders([]);setSaved([]);
     try {
       const supabase=getSupabaseBrowserClient();
       const [{data:t,error:te}] = await Promise.all([supabase.from("tenders").select("id,title").eq("company_id",id).order("closing_at",{ascending:true,nullsFirst:false})]);
@@ -141,7 +145,19 @@ export default function Estimating() {
     <div className="mt-6 overflow-auto rounded-2xl border border-slate-700"><table className="w-full min-w-[1000px] text-sm"><thead className="bg-slate-900"><tr>{["Description","Unit","Qty","Material rate","Labour rate","Plant rate","Subcontract rate","Direct amount","Reference check"].map(x=><th className="p-3 text-left" key={x}>{x}</th>)}</tr></thead><tbody>{rows.map(r=>{const rate=r.material+r.labour+r.plant+r.subcontract;return <tr className="border-t border-slate-800" key={r.id}><td className="p-2"><input aria-label="BOQ description" className="w-64 bg-transparent" value={r.desc} onChange={e=>edit(r.id,"desc",e.target.value)}/></td><td className="p-2"><input aria-label="Unit" className="w-16 bg-transparent" value={r.unit} onChange={e=>edit(r.id,"unit",e.target.value)}/></td>{(["qty","material","labour","plant","subcontract"] as const).map(k=><td className="p-2" key={k}><input aria-label={k} type="number" min="0" step="any" className="w-24 rounded bg-slate-950 p-2" value={r[k]} onChange={e=>edit(r.id,k,e.target.value)}/></td>)}<td className="p-3 font-bold">R {(r.qty*rate).toLocaleString("en-ZA",{maximumFractionDigits:2})}</td><td className="p-3">{(() => { const ref=referenceFor(r); if(!ref)return <span className="text-slate-500">No matching composite rate</span>; if(Number(ref.unit_rate)===0)return <span className="text-amber-300">Zero-rate reference · review</span>; const variance=((rate-Number(ref.unit_rate))/Number(ref.unit_rate))*100; return Math.abs(variance)>10?<span className="font-bold text-amber-300">{variance>0?"+":""}{variance.toFixed(1)}% variance vs R {Number(ref.unit_rate).toFixed(2)}</span>:<span className="text-sky-300">Within 10% of R {Number(ref.unit_rate).toFixed(2)}</span>; })()}</td></tr>})}</tbody></table></div>
     <div className="mt-4 flex flex-wrap gap-3"><button onClick={()=>setRows(x=>[...x,{id:Date.now(),desc:"New BOQ item",unit:"item",qty:1,material:0,labour:0,plant:0,subcontract:0}])} className="rounded-lg border border-slate-600 px-4 py-2 font-semibold">Add BOQ item</button><button disabled={saving||loading||!companyId} onClick={saveEstimate} className="rounded-lg bg-blue-600 px-4 py-2 font-bold text-white disabled:opacity-50">{saving?"Saving estimate…":"Save estimate to workspace"}</button></div>
     <p className="mt-3 text-xs text-slate-500">Reference check compares exact description/unit matches against current composite rates from your company library. A variance over 10% is a review flag, not proof of an error.</p>
-    <div className="mt-6 grid gap-4 md:grid-cols-4"><Metric title="Direct cost" value={direct}/><Control title="Overheads %" value={oh} setValue={setOh}/><Control title="Profit %" value={profit} setValue={setProfit}/><Metric title="Tender price estimate" value={tenderTotal}/></div>
+    <div className="mt-6 grid gap-4 md:grid-cols-4"><Metric title="Direct cost" value={direct}/><Control title="Overheads %" value={oh} setValue={setOh}/><Control title="Profit %" value={profit} setValue={setProfit}/><Metric title="Estimate excl. VAT" value={tenderTotal}/></div>
+    <section className="tg-panel mt-4 flex flex-wrap items-center justify-between gap-4">
+      <label><input type="checkbox" checked={vat} onChange={e=>setVat(e.target.checked)}/> Include 15% VAT on export</label>
+      <div>VAT R {tax.toFixed(2)} · <strong>Total R {total.toFixed(2)}</strong></div>
+      <button className="rounded-lg bg-blue-700 text-white px-4 py-3 font-semibold" onClick={()=>{
+       if(!rows.length || ![oh,profit,tenderTotal].every(n=>Number.isFinite(n)&&n>=0) || rows.some(r=>!r.desc.trim()||!r.unit.trim()||r.qty<=0||![r.qty,r.material,r.labour,r.plant,r.subcontract].every(n=>Number.isFinite(n)&&n>=0))){
+        setNotice("Check descriptions, units, positive quantities and non-negative pricing before export.");return;
+       }
+       const csv=schedule(rows,oh,profit,vat,projectName,tenders.find(t=>t.id===tenderId)?.title||"Standalone");
+       const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+       a.download="TenderGenie-pricing.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      }}>Export pricing CSV</button>
+    </section>
     {notice&&<p role="status" className="mt-5 rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm text-slate-200">{notice}</p>}
     <p className="mt-4 text-sm"><Link href="/dashboard/rates" className="font-semibold text-sky-300 underline">Open construction rate library →</Link></p>
     <section className="mt-8 rounded-2xl border border-slate-700 p-5"><h2 className="text-xl font-bold">Saved estimates</h2><p className="mt-1 text-sm text-slate-400">Latest estimates in this company workspace.</p>{loading?<p className="mt-4 text-slate-400">Loading saved estimates…</p>:saved.length===0?<p className="mt-4 text-slate-400">No saved BOQs yet.</p>:<div className="mt-4 divide-y divide-slate-800">{saved.map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">{p.name}</p><p className="mt-1 text-xs text-slate-400">Revision {p.revision} · {new Date(p.created_at).toLocaleString()}</p></div><span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold">{p.status}</span></div>)}</div>}</section>

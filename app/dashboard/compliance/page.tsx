@@ -42,7 +42,7 @@ export default function CompliancePage() {
     if(!user){router.replace("/auth");return;}
     const {data,error}=await supabase.from("companies").select("id,name").order("created_at",{ascending:true});if(error)throw error;
     if(!active)return;const list=(data||[]) as Company[];setCompanies(list);
-    if(list[0]){setCompanyId(list[0].id);const {data:t,error:te}=await supabase.from("tenders").select("id,title,company_id").eq("company_id",list[0].id).order("closing_at",{ascending:true,nullsFirst:false});if(te)throw te;const ts=(t||[]) as Tender[];setTenders(ts);if(ts[0]){setTenderId(ts[0].id);await loadTenderData(list[0].id,ts[0].id);}else{const {data:d,error:de}=await supabase.from("documents").select("id,original_filename,document_type").eq("company_id",list[0].id);if(de)throw de;setDocs((d||[]) as DocumentRow[]);}}
+    const params=new URLSearchParams(window.location.search);const initial=list.find(c=>c.id===params.get("company"))||list[0];if(initial){setCompanyId(initial.id);const {data:t,error:te}=await supabase.from("tenders").select("id,title,company_id").eq("company_id",initial.id).order("closing_at",{ascending:true,nullsFirst:false});if(te)throw te;const ts=(t||[]) as Tender[];setTenders(ts);const selected=ts.find(t=>t.id===params.get("bid"))||ts[0];if(selected){setTenderId(selected.id);await loadTenderData(initial.id,selected.id);}else{const {data:d,error:de}=await supabase.from("documents").select("id,original_filename,document_type").eq("company_id",initial.id);if(de)throw de;setDocs((d||[]) as DocumentRow[]);}}
   }catch(e){if(active)setNotice(e instanceof Error?e.message:"Unable to load compliance register.");}finally{if(active)setLoading(false);}}
   init();return()=>{active=false;};},[router]);
 
