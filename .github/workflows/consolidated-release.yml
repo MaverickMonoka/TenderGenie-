@@ -1,0 +1,37 @@
+name: Consolidated release gate
+on:
+  pull_request:
+  push:
+    branches: [main, feature/treasury-discovery, 'consolidation/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node --experimental-strip-types --test tests/*.test.mjs
+      - run: npm run lint
+      - run: npm run build
+      - name: Verify application routes
+        run: |
+          set -eu
+          npm run start -- --port 3100 >/tmp/tg-release.log 2>&1 &
+          trap 'cat /tmp/tg-release.log' EXIT
+          for i in $(seq 1 45); do curl -fsS http://localhost:3100/ >/dev/null && break; sleep 2; done
+          for path in / /dashboard/engineering /dashboard/commercial /dashboard/billing /api/health /api/discovery/catalogue; do
+            curl --max-time 20 -fsS "http://localhost:3100$path" >/dev/null
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:3100/api/discovery/treasury?page=0')" = 400
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/api/payfast/status)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3100/api/payfast/checkout -H 'Content-Type: application/json' -d '{}')" = 503
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3100/api/payfast/notify -d 'signature=fake')" = 503
+          curl -fsS http://localhost:3100/api/health > /tmp/health.json
+          node -e 'const a=require("node:assert/strict");const d=require("/tmp/health.json");a.equal(d.livePaymentsEnabled,false)'
+      - run: npm audit --audit-level=high

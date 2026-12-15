@@ -1,0 +1,38 @@
+name: Procurement source health
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/source-health.yml'
+      - 'scripts/procurement-sources.json'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public source availability
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const sources=JSON.parse(fs.readFileSync('scripts/procurement-sources.json','utf8'));
+          const results=[];
+          for(const s of sources){
+            try {
+              const r=await fetch(s.url,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(15000)});
+              results.push({...s,status:r.status,checkedAt:new Date().toISOString()});
+            } catch(e){results.push({...s,error:String(e),checkedAt:new Date().toISOString()});}
+          }
+          fs.writeFileSync('source-health.json',JSON.stringify(results,null,2));
+          console.log(JSON.stringify(results,null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: procurement-source-health
+          path: source-health.json

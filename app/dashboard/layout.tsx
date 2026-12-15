@@ -11,6 +11,9 @@ const nav = [
  {href:"/dashboard/tenders",label:"Tender Radar",icon:Radar},
  {href:"/dashboard/compliance",label:"Compliance",icon:ShieldCheck},
  {href:"/dashboard/estimating",label:"BOQ & Estimating",icon:Calculator},
+ {href:"/dashboard/engineering",label:"Engineering",icon:Calculator},
+ {href:"/dashboard/commercial",label:"Commercial Risk",icon:Calculator},
+ {href:"/dashboard/billing",label:"Billing",icon:ShieldCheck},
  {href:"/dashboard/rates",label:"Rate Library",icon:BookOpen},
  {href:"/dashboard/proposals",label:"Proposals",icon:FileCheck2},
  {href:"/dashboard/documents",label:"Document Vault",icon:FolderLock},
@@ -46,6 +49,6 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
      <nav aria-label="Workspace navigation">{nav.map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current={pathname===href?"page":undefined} className="tg-nav-link" onClick={()=>setExpanded(false)}><Icon size={19} aria-hidden="true"/><span>{label}</span></Link>)}</nav>
      <div className="tg-sidebar-footer"><Link className="tg-nav-link" href="/"><ArrowUpRight size={17}/> Main website</Link><SignOutButton/></div>
    </aside>
-   <div className="tg-main"><header className="tg-topbar"><span>Workspace <span className="tg-breadcrumb">/ {current?.label||"Dashboard"}</span></span><span className="tg-account" title={email}>{email}</span></header><div id="workspace-content" tabIndex={-1}>{children}</div></div>
+   <div className="tg-main"><header className="tg-topbar"><span>Workspace <span className="tg-breadcrumb">/ {current?.label||"Dashboard"}</span></span><span className="tg-account" title={email}>{email}</span></header><nav className="tg-mobile-tabs" aria-label="Quick workspace tabs">{nav.map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current={pathname===href?"page":undefined}><Icon size={16} aria-hidden="true"/><span>{label}</span></Link>)}</nav><div id="workspace-content" tabIndex={-1}>{children}</div></div>
  </div>;
 }

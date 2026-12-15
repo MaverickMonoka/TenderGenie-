@@ -1,11 +1,14 @@
 "use client";
 
+import {screenOpportunity} from "@/lib/tender-fit";
+import procurementSources from "../../../scripts/procurement-sources.json";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type Company = { id: string; name: string; province: string | null; service_categories: string[] | null; cidb_categories: string[] | null; cidb_grade: string | null; csd_number: string | null; registration_number: string | null };
+type Company = { id: string; name: string; province: string | null; service_categories: string[] | null; cidb_categories: string[] | null; cidb_grade: string | null; csd_number: string | null; registration_number: string | null; bbbee_level: number | null; bbbee_expiry_date: string | null };
+type Opportunity = {id:string;reference:string;title:string;buyer:string;closing:string;categories:string[];documents:{title?:string;url:string}[];source:string;sourceUrl:string};
 type Tender = {
   id: string; company_id: string; source_name: string; source_url: string | null; reference_number: string | null;
   title: string; buyer_name: string | null; description: string | null; province: string | null; categories: string[];
@@ -17,7 +20,7 @@ function dateLabel(value: string | null) {
   if (!value) return "Not provided";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Invalid date";
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Johannesburg" })+" SAST";
 }
 
 export default function TenderRadarPage() {
@@ -40,6 +43,47 @@ export default function TenderRadarPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [feed,setFeed]=useState<Opportunity[]>([]);
+  const [feedPage,setFeedPage]=useState(1);
+  const [feedMore,setFeedMore]=useState(false);
+  const [feedBusy,setFeedBusy]=useState(false);
+  const [feedError,setFeedError]=useState("");
+  const [keyword,setKeyword]=useState("");
+  const [matchedOnly,setMatchedOnly]=useState(false);
+  const selectedCompany=companies.find(c=>c.id===companyId);
+  const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
+  async function discover(page=1,signal?:AbortSignal){
+    setFeedBusy(true);setFeedError("");
+    let cachedRecords:Opportunity[]=[];
+    const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network","/api/discovery/catalogue"]:[])];
+    try{
+      if(page===1){
+        try{
+          const cached=await fetch("/api/discovery/catalogue",{signal});
+          const snapshot=await cached.json();
+          if(!signal?.aborted&&cached.ok&&Array.isArray(snapshot.opportunities)){cachedRecords=snapshot.opportunities.filter((o:Opportunity)=>Date.parse(o.closing)>Date.now());setFeed(cachedRecords);}
+        }catch{}
+      }
+      const results=await Promise.allSettled(urls.map(async url=>{
+        const res=await fetch(url,{signal});const data=await res.json();
+        if(!res.ok||!Array.isArray(data.opportunities))throw Error(data.error||"Source unavailable");
+        return data;
+      }));
+      if(signal?.aborted)return;
+      const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
+      const removedIds=new Set<string>(results.flatMap(r=>r.status==="fulfilled"&&Array.isArray(r.value.removedIds)?r.value.removedIds:[]));
+      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
+      setFeed(prev=>[...new Map([...(page===1?cachedRecords:prev),...records].filter(o=>o.id&&!removedIds.has(o.id)&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
+      setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
+      setFeedError(failures.join("; "));
+    }finally{if(!signal?.aborted)setFeedBusy(false);}
+  }
+  useEffect(()=>{
+    if(!companyId)return;
+    const controller=new AbortController();
+    void Promise.resolve().then(()=>{if(!controller.signal.aborted)return discover(1,controller.signal);});
+    return ()=>controller.abort();
+  },[companyId]);
   const [now, setNow] = useState<number | null>(null);
 
   async function loadTenders(id: string) {
@@ -57,7 +101,7 @@ export default function TenderRadarPage() {
         const { data: { user } } = await supabase.auth.getUser();
         setNow(Date.now());
         if (!user) { router.replace("/auth"); return; }
-        const { data, error } = await supabase.from("companies").select("id,name,province,service_categories,cidb_categories,cidb_grade,csd_number,registration_number").order("created_at", { ascending: true });
+        const { data, error } = await supabase.from("companies").select("id,name,province,service_categories,cidb_categories,cidb_grade,csd_number,registration_number,bbbee_level,bbbee_expiry_date").order("created_at", { ascending: true });
         if (error) throw error;
         if (!active) return;
         const list = (data || []) as Company[];
@@ -99,7 +143,7 @@ export default function TenderRadarPage() {
       if (error) throw error;
       setTitle(""); setBuyer(""); setSourceUrl(""); setReference(""); setDescription(""); setClosing(""); setClarification("");
       await loadTenders(companyId);
-      setNotice("Tender record saved. This is a manual record; automated tender-source ingestion is not configured yet.");
+      setNotice("Tender record saved. Verify the source notice and eligibility before bidding.");
     } catch (e) { setNotice(e instanceof Error ? e.message : "Unable to save tender."); }
     finally { setBusy(false); }
   }
@@ -123,13 +167,28 @@ export default function TenderRadarPage() {
       <Link href="/dashboard" className="text-sm font-semibold text-sky-300">← Workspace</Link>
       <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-sky-300">Tender Radar</p>
       <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Tender discovery & deadlines</h1>
-      <p className="mt-3 max-w-3xl text-slate-400">Capture and track tender opportunities, clarification deadlines, closing dates and qualification status. Tender records entered here are manual until approved public-source connectors are configured.</p>
+      <p className="mt-3 max-w-3xl text-slate-400">Capture and track tender opportunities, clarification deadlines, closing dates and qualification status. Discover public procurement notices across official sources or register your own opportunities.</p>
       {loading ? <p className="mt-8 text-slate-400">Loading opportunities…</p> : companies.length === 0 ? <section className="mt-8 rounded-xl border border-slate-700 p-6"><p>Create a company profile before tracking tenders.</p><Link className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-bold" href="/dashboard/company">Company profile</Link></section> : <>
         <div className="mt-7 flex flex-wrap items-center gap-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4">
           <label className="text-sm font-semibold">Company <select value={companyId} onChange={e=>changeCompany(e.target.value)} className="ml-2 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2">{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <span className="rounded-full bg-blue-950 px-3 py-1 text-sm text-blue-200">{tenders.length} tracked</span>
           <span className="rounded-full bg-amber-950 px-3 py-1 text-sm text-amber-200">{closingSoon} closing in 7 days</span>
         </div>
+        <section className="tg-panel mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Public tender discovery</h2><Link href="/dashboard/preference" className="underline">Preference points calculator</Link><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
+          <p className="mt-2 text-sm">Sources: National Treasury and official public procurement portals. Notices load automatically. Coverage varies by source; verify amendments and requirements before bidding.</p>
+          <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Direct source access remains available during Treasury outages. Structured-table extraction is enabled experimentally; unsupported or unavailable sources are reported separately.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
+          <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
+          {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
+          <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service or CIDB matches only</label>
+          {rankedFeed.filter(({o,fit})=>(!matchedOnly||fit.relevant)&&[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(({o,fit})=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
+            <h3 className="font-bold">{o.title}</h3><p className="text-sm">{o.buyer} · {o.reference} · Closing {dateLabel(o.closing)}</p>
+            <p className="text-xs">Service fit: {fit.matches.join(", ")||"No direct keyword match"} · CIDB: {fit.cidb} · {fit.csd} · {fit.bee}. Preliminary screening only; verify tender documents and preference points.</p>
+            <div className="flex flex-wrap gap-3 mt-2"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source notice</a>{o.documents.map((d,i)=><a key={i} href={d.url} target="_blank" rel="noreferrer" className="underline">{d.title||"Tender document"}</a>)}</div>
+            <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince("");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
+          </article>)}
+          {feedMore&&<button type="button" disabled={feedBusy} onClick={()=>discover(feedPage+1)} className="tg-primary mt-4">Load more</button>}
+        </section>
         <form onSubmit={addTender} className="mt-6 grid gap-4 rounded-2xl border border-slate-700 bg-slate-900/60 p-6 md:grid-cols-3">
           <h2 className="text-xl font-bold md:col-span-3">Add opportunity</h2>
           <label className="text-sm font-semibold md:col-span-2">Tender title *

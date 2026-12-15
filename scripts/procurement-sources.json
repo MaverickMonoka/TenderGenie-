@@ -1,0 +1,134 @@
+[
+  {
+    "name": "Treasury",
+    "url": "https://www.etenders.gov.za/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Treasury archives",
+    "url": "https://data.etenders.gov.za/Home/ReleasesFiles",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Eskom",
+    "url": "https://tenderbulletin.eskom.co.za/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Transnet",
+    "url": "https://esupplierportal.transnet.net/portal/advertisedTenders",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "SANRAL",
+    "url": "https://www.nra.co.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "PRASA",
+    "url": "https://www.prasa.com/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "DBSA",
+    "url": "https://www.dbsa.org/procurement",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "IDC",
+    "url": "https://www.idc.co.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Magalies Water",
+    "url": "https://www.magalieswater.co.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Rand Water",
+    "url": "https://www.randwater.co.za/availabletenders.php",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "SAHPRA",
+    "url": "https://www.sahpra.org.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Denel",
+    "url": "https://www.denel.co.za/tenders",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Government bulletin",
+    "url": "https://www.gov.za/documents/tender",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Durban University of Technology",
+    "url": "https://www.dut.ac.za/tenders/",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Eastern Cape Department of Transport",
+    "url": "https://www.ectransport.gov.za/Tenders.html",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Mangosuthu University of Technology",
+    "url": "https://www.mut.ac.za/tenders-procurement/",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Saldanha Bay Municipality",
+    "url": "https://sbm.gov.za/tenders-r300-000-and-more/",
+    "mode": "advertised-table",
+    "requiresReview": true
+  },
+  {
+    "name": "Department of Forestry, Fisheries and the Environment",
+    "url": "https://www.dffe.gov.za/tenders",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Department of Public Works and Infrastructure",
+    "url": "https://www.publicworks.gov.za/tenders.html",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "National Research Foundation",
+    "url": "https://www.nrf.ac.za/category/procurement/procurement-invitations/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Ngaka Modiri Molema District Municipality",
+    "url": "https://www.nmmdm.gov.za/tenders/",
+    "mode": "discovery-only",
+    "requiresReview": true
+  },
+  {
+    "name": "Ephraim Mogale Local Municipality",
+    "url": "https://www.ephraimmogalelm.gov.za/advertised-tenders.php?year=2026",
+    "mode": "discovery-only",
+    "requiresReview": true
+  }
+]
