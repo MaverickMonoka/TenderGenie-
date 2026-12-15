@@ -1,8 +1,7 @@
 name: Netlify deployment verification
 on:
   push:
-    branches: [feature/treasury-discovery, main]
-    paths: ['.github/workflows/netlify-verification.yml']
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,9 +12,11 @@ jobs:
     steps:
       - name: Inspect public routes
         env:
-          BASE_URL: https://bright-baklava-a9abd8.netlify.app
+          BASE_URL: ${{ vars.NETLIFY_BASE_URL || 'https://bright-baklava-a9abd8.netlify.app' }}
         run: |
           set -u
+          BASE_URL="${BASE_URL%/}"
+          case "$BASE_URL" in https://*) ;; *) echo '::error::NETLIFY_BASE_URL must use HTTPS'; exit 1;; esac
           failed=0
           for route in / /api/discovery/catalogue /dashboard/billing /api/health; do
             code=$(curl --max-time 20 --retry 1 --silent --show-error -o /tmp/response -w '%{http_code}' "$BASE_URL$route") || code=000
@@ -25,7 +26,7 @@ jobs:
               node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/response","utf8"));if(!Array.isArray(d.opportunities))process.exit(1);console.log("Stored notices:",d.opportunities.length)' || failed=1
             fi
             if [ "$route" = /api/health ]; then
-              node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/response","utf8"));console.log({application:d.application,supabaseConfigured:d.supabaseConfigured,paymentConfigured:d.paymentConfigured,livePaymentsEnabled:d.livePaymentsEnabled});if(d.application!=="TenderGenie"||!d.supabaseConfigured||d.livePaymentsEnabled!==false)process.exit(1)' || failed=1
+              node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/response","utf8"));console.log({application:d.application,supabaseConfigured:d.supabaseConfigured,paymentConfigured:d.paymentConfigured,livePaymentsEnabled:d.livePaymentsEnabled});if(d.application!=="TenderGenie"||!d.supabaseConfigured||!d.paymentConfigured||d.paymentMode!=="sandbox"||d.livePaymentsEnabled!==false)process.exit(1)' || failed=1
             fi
           done
           exit "$failed"
