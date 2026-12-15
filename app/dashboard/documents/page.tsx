@@ -53,9 +53,10 @@ export default function DocumentsPage() {
         if (!active) return;
         const rows = (data || []) as Company[];
         setCompanies(rows);
-        if (rows[0]) {
-          setCompanyId(rows[0].id);
-          await refresh(rows[0].id);
+        const initial=rows.find(c=>c.id===new URLSearchParams(window.location.search).get("company")) || rows[0];
+        if (initial) {
+          setCompanyId(initial.id);
+          await refresh(initial.id);
         }
       } catch (e) {
         if (active) setNotice(e instanceof Error ? e.message : "Unable to load document vault.");

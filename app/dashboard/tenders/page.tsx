@@ -106,9 +106,10 @@ export default function TenderRadarPage() {
         if (!active) return;
         const list = (data || []) as Company[];
         setCompanies(list);
-        if (list[0]) {
-          setCompanyId(list[0].id);
-          await loadTenders(list[0].id);
+        const initial=list.find(c=>c.id===new URLSearchParams(window.location.search).get("company")) || list[0];
+        if (initial) {
+          setCompanyId(initial.id);
+          await loadTenders(initial.id);
         }
       } catch (e) {
         if (active) setNotice(e instanceof Error ? e.message : "Unable to load tender radar.");
@@ -244,6 +245,7 @@ export default function TenderRadarPage() {
                 <p className="mt-2 text-xs text-slate-500">Profile-based screening only—not a confirmed eligibility decision. Verify tender-specific CIDB, tax, briefing and mandatory returnable requirements.</p>
                 <p className="mt-3 text-sm">Closing: <strong>{dateLabel(t.closing_at)}</strong></p>
                 <p className="mt-1 text-sm text-slate-400">Clarification deadline: {dateLabel(t.clarification_deadline)}</p>
+                <Link className="block mt-3 font-semibold text-blue-700" href={"/dashboard/contractor?company="+companyId+"&bid="+t.id}>{t.status==="awarded"?"Manage delivery":"Review in contractor hub"}</Link>
                 {t.source_url && <a href={t.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-sky-300 underline">Open source notice</a>}
               </div>
               <label className="text-sm font-semibold">Lifecycle status

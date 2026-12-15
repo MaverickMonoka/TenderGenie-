@@ -8,6 +8,7 @@ import {getSupabaseBrowserClient} from "@/lib/supabase/client";
 
 const nav = [
  {href:"/dashboard",label:"Overview",icon:LayoutDashboard},
+ {href:"/dashboard/contractor",label:"Contractor hub",icon:Building2},
  {href:"/dashboard/tenders",label:"Tender Radar",icon:Radar},
  {href:"/dashboard/compliance",label:"Compliance",icon:ShieldCheck},
  {href:"/dashboard/estimating",label:"BOQ & Estimating",icon:Calculator},
