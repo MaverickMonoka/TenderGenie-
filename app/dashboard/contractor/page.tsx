@@ -645,7 +645,7 @@ function Portfolio({
               ))}
             </select>
           </label>
-          <Assistant key={selected} c={c} bid={bid} />
+          <Assistant key={selected} c={c} bid={bid} now={now} />
           <div className="flex flex-wrap gap-5">
             <Link href={"/dashboard/documents" + root} className={link}>
               Extract PDF with AI
@@ -663,7 +663,7 @@ function Portfolio({
   );
 }
 
-function Assistant({ c, bid }: { c: Company; bid?: Bid }) {
+function Assistant({ c, bid, now }: { c: Company; bid?: Bid; now: number }) {
   const [prompt, setPrompt] = useState(""),
     [answer, setAnswer] = useState<string[]>([]),
     [busy, setBusy] = useState(false);
@@ -699,7 +699,7 @@ function Assistant({ c, bid }: { c: Company; bid?: Bid }) {
         if (!pricing && !checklist)
           lines.push(
             bid.title + " · " + bid.status,
-            (bid.closing_at && Date.parse(bid.closing_at) <= Date.now()
+            (bid.closing_at && Date.parse(bid.closing_at) <= now
               ? "Deadline passed · "
               : "Closing · ") + date(bid.closing_at),
             fit.cidb,
