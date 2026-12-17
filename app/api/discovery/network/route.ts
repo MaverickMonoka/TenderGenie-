@@ -1,3 +1,4 @@
+import {procurementUploads} from "@/lib/procurement-uploads";
 import {closingDate} from "@/lib/procurement-date";
 import { NextResponse } from "next/server";
 import sources from "../../../../scripts/procurement-sources.json";
@@ -10,6 +11,7 @@ async function collect(s:{name:string;url:string;mode?:string}){
  if(!response.ok)throw Error("HTTP "+response.status);
  if(new URL(response.url).protocol!=="https:")throw Error("Insecure redirect");
  const html=await response.text();
+ const uploads=procurementUploads(html,response.url,s.name);
  const opportunities=[];
  let recognized=false;
  for(const table of html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)){
@@ -21,7 +23,6 @@ async function collect(s:{name:string;url:string;mode?:string}){
  const title=headers.findIndex(h=>/description|scope|title/.test(h));
  const close=headers.findIndex(h=>/closing|deadline/.test(h));
  const status=headers.findIndex(h=>/status/.test(h));
- const docs=headers.findIndex(h=>/document|download/.test(h));
  if([ref,title,close].some(i=>i<0))continue;
  if(status<0&&s.mode!=="advertised-table"&&!/advertised|current|open|available/i.test(clean(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||"")))continue;
  recognized=true;
@@ -29,15 +30,15 @@ async function collect(s:{name:string;url:string;mode?:string}){
  const reference=clean(row[ref]||""),description=clean(row[title]||""),closing=closingDate(clean(row[close]||""),s.name==="Department of Forestry, Fisheries and the Environment");
  if(!reference||!description||!closing||/\bcancell?ed\b|\bwithdrawn\b|\bawarded\b|intention to enter into a contract/i.test(description+" "+reference)||(status>=0&&!/^(open|active|advertised)$/i.test(clean(row[status]||""))))continue;
  const documents=[];
- for(const a of (docs>=0?(row[docs]||""):row.join(" ")).matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){try{const u=new URL(a[1].replace(/&(?:amp|#0*38|#x26);/gi,"&"),s.url);if(u.protocol==="https:"&&!/\bbriefing\b|teams\.microsoft/i.test(u.href))documents.push({url:u.href,title:clean(a[2])});}catch{}}
+ for(const a of (row.join(" ")).matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){try{const u=new URL(a[1].replace(/&(?:amp|#0*38|#x26);/gi,"&"),response.url);if(u.protocol==="https:"&&!/\bbriefing\b|teams\.microsoft/i.test(u.href))documents.push({url:u.href,title:clean(a[2])});}catch{}}
  opportunities.push({id:s.name+":"+reference,reference,title:description.split(/Where bid documents|Briefing Session:|Compulsory Site Visit:|Delivery of Bids:/i)[0].trim().slice(0,300),buyer:s.name,closing,categories:[],documents,source:s.name,sourceUrl:s.url});
  }
  }
- return {source:s.name,status:recognized?"parsed":"unsupported_layout",opportunities};
- }catch(e){return {source:s.name,status:"unavailable",opportunities:[],error:e instanceof Error?e.message:"Unknown error"};}
+ return {source:s.name,status:recognized?"parsed":uploads.length?"uploads_found":"unsupported_layout",opportunities,uploads};
+ }catch(e){return {source:s.name,status:"unavailable",opportunities:[],uploads:[],error:e instanceof Error?e.message:"Unknown error"};}
 }
 export async function GET(){
  const results: Awaited<ReturnType<typeof collect>>[]=[];
  for(let i=0;i<sources.length;i+=10) results.push(...await Promise.all(sources.slice(i,i+10).map(collect)));
- return NextResponse.json({opportunities:results.flatMap(r=>r.opportunities),sources:results.map(({source,status})=>({source,status})),coverage:"Structured public HTML tables only; unsupported layouts are not empty feeds."});
+ return NextResponse.json({opportunities:results.flatMap(r=>r.opportunities),uploads:results.flatMap(r=>r.uploads),sources:results.map(({source,status})=>({source,status})),coverage:"Structured listings and uploaded document links; upload candidates require deadline and eligibility review."});
 }

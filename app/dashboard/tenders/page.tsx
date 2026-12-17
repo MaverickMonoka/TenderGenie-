@@ -1,5 +1,6 @@
 "use client";
 
+import type {ProcurementUpload} from "@/lib/procurement-uploads";
 import {screenOpportunity} from "@/lib/tender-fit";
 import procurementSources from "../../../scripts/procurement-sources.json";
 import Link from "next/link";
@@ -44,20 +45,19 @@ export default function TenderRadarPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [feed,setFeed]=useState<Opportunity[]>([]);
-  const [feedPage,setFeedPage]=useState(1);
-  const [feedMore,setFeedMore]=useState(false);
+  const [uploads,setUploads]=useState<ProcurementUpload[]>([]);
   const [feedBusy,setFeedBusy]=useState(false);
   const [feedError,setFeedError]=useState("");
   const [keyword,setKeyword]=useState("");
   const [matchedOnly,setMatchedOnly]=useState(false);
   const selectedCompany=companies.find(c=>c.id===companyId);
   const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
-  async function discover(page=1,signal?:AbortSignal){
+  async function discover(signal?:AbortSignal){
     setFeedBusy(true);setFeedError("");
     let cachedRecords:Opportunity[]=[];
-    const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network","/api/discovery/catalogue"]:[])];
+    const urls=["/api/discovery/network","/api/discovery/catalogue"];
     try{
-      if(page===1){
+      {
         try{
           const cached=await fetch("/api/discovery/catalogue",{signal});
           const snapshot=await cached.json();
@@ -72,16 +72,16 @@ export default function TenderRadarPage() {
       if(signal?.aborted)return;
       const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
       const removedIds=new Set<string>(results.flatMap(r=>r.status==="fulfilled"&&Array.isArray(r.value.removedIds)?r.value.removedIds:[]));
-      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
-      setFeed(prev=>[...new Map([...(page===1?cachedRecords:prev),...records].filter(o=>o.id&&!removedIds.has(o.id)&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
-      setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
+      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Website scraping unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>!["parsed","uploads_found"].includes(s.status)).map((s:{source:string;status:string})=>s.source+": "+s.status));
+      setFeed([...new Map([...cachedRecords,...records].filter(o=>o.id&&!removedIds.has(o.id)&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
+      setUploads([...new Map(results.flatMap(r=>r.status==="fulfilled"&&Array.isArray(r.value.uploads)?r.value.uploads as ProcurementUpload[]:[]).map(u=>[u.url,u])).values()]);
       setFeedError(failures.join("; "));
     }finally{if(!signal?.aborted)setFeedBusy(false);}
   }
   useEffect(()=>{
     if(!companyId)return;
     const controller=new AbortController();
-    void Promise.resolve().then(()=>{if(!controller.signal.aborted)return discover(1,controller.signal);});
+    void Promise.resolve().then(()=>{if(!controller.signal.aborted)return discover(controller.signal);});
     return ()=>controller.abort();
   },[companyId]);
   const [now, setNow] = useState<number | null>(null);
@@ -188,7 +188,7 @@ export default function TenderRadarPage() {
             <div className="flex flex-wrap gap-3 mt-2"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source notice</a>{o.documents.map((d,i)=><a key={i} href={d.url} target="_blank" rel="noreferrer" className="underline">{d.title||"Tender document"}</a>)}</div>
             <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince("");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
           </article>)}
-          {feedMore&&<button type="button" disabled={feedBusy} onClick={()=>discover(feedPage+1)} className="tg-primary mt-4">Load more</button>}
+          {uploads.length>0&&<details className="mt-5 rounded-lg border border-slate-600 p-3"><summary className="font-semibold cursor-pointer">Government website uploads ({uploads.length}) — review required</summary><p className="mt-2 text-sm">These files are discovered directly on procurement websites. Their closing dates and eligibility have not been verified; they may be historical.</p>{uploads.filter(u=>[u.title,u.source].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(u=><div key={u.url} className="mt-3 border-t border-slate-600 pt-3"><a href={u.url} target="_blank" rel="noreferrer" className="underline">{u.title}</a><p className="text-xs">{u.source} · <a href={u.sourceUrl} target="_blank" rel="noreferrer" className="underline">Official listing</a></p></div>)}</details>}
         </section>
         <form onSubmit={addTender} className="mt-6 grid gap-4 rounded-2xl border border-slate-700 bg-slate-900/60 p-6 md:grid-cols-3">
           <h2 className="text-xl font-bold md:col-span-3">Add opportunity</h2>
