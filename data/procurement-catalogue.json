@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-17T05:58:58.095Z",
-  "lastNewRecordsAt": "2026-12-16T05:59:37.449Z",
+  "checkedAt": "2026-12-17T13:15:56.170Z",
+  "lastNewRecordsAt": "2026-12-17T13:15:56.170Z",
   "sourceStatus": [
     {
       "source": "Treasury",
@@ -291,6 +291,22 @@
       "documents": [],
       "source": "Mangosuthu University of Technology",
       "sourceUrl": "https://www.mut.ac.za/tenders-procurement/"
+    },
+    {
+      "id": "SAHPRA:SAHPRA/2026/ REFURBISHMENT - OR TAMBO OFFICE/REQ00969",
+      "reference": "SAHPRA/2026/ REFURBISHMENT - OR TAMBO OFFICE/REQ00969",
+      "title": "REQUEST FOR QUOTATION FOR REFURBISHMENT - OR TAMBO OFFICE",
+      "buyer": "SAHPRA",
+      "closing": "2027-01-18T09:00:00.000Z",
+      "categories": [],
+      "documents": [
+        {
+          "url": "https://sahpraza.sharepoint.com/:b:/r/sites/SAHPRAwebsitePublicDocuments/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FSAHPRAwebsitePublicDocuments%2FShared%20Documents%2FTenders%2FAdverts%2F2026%2FDecember%2FREQ00969%20REFURBISHMENT%20%2D%20OR%20Tambo%20Office%2Epdf&parent=%2Fsites%2FSAHPRAwebsitePublicDocuments%2FShared%20Documents%2FTenders%2FAdverts%2F2026%2FDecember&p=true&share=cQpjlLPNMYW8TrjindYZOTFGEgUDlaFgwA4wcFtvUobRbnO25A",
+          "title": "Request for Quotation"
+        }
+      ],
+      "source": "SAHPRA",
+      "sourceUrl": "https://www.sahpra.org.za/tenders/"
     },
     {
       "id": "National Research Foundation:RIISA/RFQ 2026/27:172",
