@@ -11,10 +11,10 @@ async function collect(s:{name:string;url:string;mode?:string}){
  if(new URL(response.url).protocol!=="https:")throw Error("Insecure redirect");
  const result=parseProcurementPage(await response.text(),{...s,url:response.url},closingDate);
  return {source:s.name,...result};
- }catch(e){return {source:s.name,status:"unavailable",opportunities:[],error:e instanceof Error?e.message:"Unknown error"};}
+ }catch(e){return {source:s.name,status:"unavailable",opportunities:[],removedIds:[],error:e instanceof Error?e.message:"Unknown error"};}
 }
 export async function GET(){
  const results: Awaited<ReturnType<typeof collect>>[]=[];
  for(let i=0;i<sources.length;i+=10) results.push(...await Promise.all(sources.slice(i,i+10).map(collect)));
- return NextResponse.json({opportunities:results.flatMap(r=>r.opportunities),sources:results.map(({source,status})=>({source,status})),coverage:"Public HTML tables and explicitly labelled notice cards; unsupported layouts are not empty feeds."});
+ return NextResponse.json({opportunities:results.flatMap(r=>r.opportunities),removedIds:[...new Set(results.flatMap(r=>r.removedIds))],sources:results.map(({source,status})=>({source,status})),coverage:"Public HTML tables and explicitly labelled notice cards; unsupported layouts are not empty feeds."});
 }

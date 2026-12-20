@@ -2,14 +2,14 @@ import fs from 'node:fs/promises';
 import {mergeCatalogue} from './catalogue-merge.mjs';
 const path='data/procurement-catalogue.json', base=process.env.TENDERGENIE_LOCAL_URL||'http://localhost:3100';
 const old=JSON.parse(await fs.readFile(path,'utf8'));
-const status=[{source:'Treasury',status:'disabled'}], fresh=[], removed=new Set();
+const status=[{source:'Treasury live API',status:'disabled'}], fresh=[], removed=new Set();
 async function read(route,timeout=90000){
  const r=await fetch(base+'/api/discovery/'+route,{signal:AbortSignal.timeout(timeout)});
  if(!r.ok)throw new Error('HTTP '+r.status);
  const d=await r.json();if(!Array.isArray(d.opportunities))throw new Error('Invalid feed response');return d;
 }
 await Promise.allSettled([
- (async()=>{try{const d=await read('network');fresh.push(...d.opportunities);status.push(...(d.sources||[]));}catch(e){status.push({source:'Network',status:'unavailable',error:String(e)});}})()
+ (async()=>{try{const d=await read('network');fresh.push(...d.opportunities);for(const id of d.removedIds||[])if(typeof id==='string'&&id)removed.add(id);status.push(...(d.sources||[]));}catch(e){status.push({source:'Network',status:'unavailable',error:String(e)});}})()
 ]);
 const available=status.some(s=>s.status==='parsed'||s.status==='partial');
 if(!available)throw Error('No source successfully parsed; preserve last catalogue and freshness timestamp');
