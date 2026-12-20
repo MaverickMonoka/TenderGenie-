@@ -29,7 +29,7 @@ export default function CompanyProfilePage() {
   const [beeExpiry,setBeeExpiry]=useState("");
   const [csd, setCsd] = useState("");
   const [province, setProvince] = useState("Limpopo");
-  const [categories, setCategories] = useState("Construction, Civil Engineering");
+  const [categories, setCategories] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -131,8 +131,8 @@ export default function CompanyProfilePage() {
             {["Eastern Cape","Free State","Gauteng","KwaZulu-Natal","Limpopo","Mpumalanga","North West","Northern Cape","Western Cape"].map(p=><option key={p}>{p}</option>)}
           </select>
         </label>
-        <label className="text-sm font-semibold">Service categories (comma-separated)
-          <input value={categories} onChange={e=>setCategories(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
+        <label className="text-sm font-semibold">Service categories (comma-separated; use actual registered capabilities)
+          <input placeholder="e.g. IT hardware, stationery, civil engineering" value={categories} onChange={e=>setCategories(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
         </label>
         <div className="md:col-span-2">
           <button disabled={busy} className="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white disabled:opacity-60">{busy ? "Saving…" : "Save company profile"}</button>

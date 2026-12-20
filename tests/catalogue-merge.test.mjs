@@ -12,3 +12,8 @@ test('genuine new open notice advances freshness; cancelled and invalid notices 
  const {snapshot,newRecords}=mergeCatalogue(old,[notice('b'),notice('c'),{...notice('d'),closing:'2026-12-01T09:00:00Z'},{...notice('e'),documents:[{url:'http://example.com'}]}],new Set(['a','c']),[],checkedAt);
  assert.equal(newRecords,1);assert.equal(snapshot.lastNewRecordsAt,checkedAt);assert.deepEqual(snapshot.opportunities.map(o=>o.id),['b']);
 });
+test('a failed or empty source refresh cannot extend last-seen time of retained notices',()=>{
+ const {snapshot}=mergeCatalogue(old,[notice('b')],new Set(),[],checkedAt);
+ assert.equal(snapshot.opportunities.find(o=>o.id==='a').lastSeenAt,old.checkedAt);
+ assert.equal(snapshot.opportunities.find(o=>o.id==='b').lastSeenAt,checkedAt);
+});
