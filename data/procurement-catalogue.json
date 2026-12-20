@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-20T05:10:35.432Z",
+  "checkedAt": "2026-12-20T12:27:37.322Z",
   "lastNewRecordsAt": "2026-12-17T13:15:56.170Z",
   "sourceStatus": [
     {
@@ -68,11 +68,11 @@
     },
     {
       "source": "Mangosuthu University of Technology",
-      "status": "parsed"
+      "status": "unavailable"
     },
     {
       "source": "Saldanha Bay Municipality",
-      "status": "parsed"
+      "status": "unavailable"
     },
     {
       "source": "Department of Forestry, Fisheries and the Environment",
@@ -88,7 +88,7 @@
     },
     {
       "source": "Ngaka Modiri Molema District Municipality",
-      "status": "unsupported_layout"
+      "status": "unavailable"
     },
     {
       "source": "Ephraim Mogale Local Municipality",
