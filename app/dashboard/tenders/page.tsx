@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Company = { id: string; name: string; province: string | null; service_categories: string[] | null; cidb_categories: string[] | null; cidb_grade: string | null; csd_number: string | null; registration_number: string | null; bbbee_level: number | null; bbbee_expiry_date: string | null };
-type Opportunity = {id:string;reference:string;title:string;buyer:string;closing:string;categories:string[];documents:{title?:string;url:string}[];source:string;sourceUrl:string};
+type Opportunity = {id:string;reference:string;title:string;buyer:string;closing:string;categories:string[];documents:{title?:string;url:string}[];source:string;sourceUrl:string;province?:string|null;requirementsText?:string|null;lastSeenAt?:string};
 type Tender = {
   id: string; company_id: string; source_name: string; source_url: string | null; reference_number: string | null;
   title: string; buyer_name: string | null; description: string | null; province: string | null; categories: string[];
@@ -35,7 +35,7 @@ export default function TenderRadarPage() {
   const [reference, setReference] = useState("");
   const [description, setDescription] = useState("");
   const [province, setProvince] = useState("Limpopo");
-  const [categories, setCategories] = useState("Construction, Civil Engineering");
+  const [categories, setCategories] = useState("");
   const [closing, setClosing] = useState("");
   const [clarification, setClarification] = useState("");
   const [status, setStatus] = useState("discovered");
@@ -44,47 +44,37 @@ export default function TenderRadarPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [feed,setFeed]=useState<Opportunity[]>([]);
-  const [feedPage,setFeedPage]=useState(1);
-  const [feedMore,setFeedMore]=useState(false);
+  const [feedCheckedAt,setFeedCheckedAt]=useState<string|null>(null);
   const [feedBusy,setFeedBusy]=useState(false);
   const [feedError,setFeedError]=useState("");
   const [keyword,setKeyword]=useState("");
-  const [matchedOnly,setMatchedOnly]=useState(false);
+  const [supplyOnly,setSupplyOnly]=useState(false);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(timer);},[]);
   const selectedCompany=companies.find(c=>c.id===companyId);
-  const rankedFeed=useMemo(()=>feed.map(o=>({o,fit:screenOpportunity(o,selectedCompany)})).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany]);
-  async function discover(page=1,signal?:AbortSignal){
+  const rankedFeed=useMemo(()=>feed.filter(o=>!o.lastSeenAt||Date.parse(o.lastSeenAt)>=(now??0)-72*3600000).map(o=>({o,fit:screenOpportunity(o,selectedCompany,now??0,{supplyOnly,minDays:supplyOnly?7:0})})).filter(({fit})=>fit.relevant).sort((a,b)=>b.fit.score-a.fit.score||Date.parse(a.o.closing)-Date.parse(b.o.closing)),[feed,selectedCompany,supplyOnly,now]);
+  const visibleFeed=rankedFeed.filter(({o})=>[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase()));
+  async function discover(signal?:AbortSignal){
     setFeedBusy(true);setFeedError("");
-    let cachedRecords:Opportunity[]=[];
-    const urls=["/api/discovery/treasury?page="+page,...(page===1?["/api/discovery/network","/api/discovery/catalogue"]:[])];
     try{
-      if(page===1){
-        try{
-          const cached=await fetch("/api/discovery/catalogue",{signal});
-          const snapshot=await cached.json();
-          if(!signal?.aborted&&cached.ok&&Array.isArray(snapshot.opportunities)){cachedRecords=snapshot.opportunities.filter((o:Opportunity)=>Date.parse(o.closing)>Date.now());setFeed(cachedRecords);}
-        }catch{}
-      }
-      const results=await Promise.allSettled(urls.map(async url=>{
-        const res=await fetch(url,{signal});const data=await res.json();
-        if(!res.ok||!Array.isArray(data.opportunities))throw Error(data.error||"Source unavailable");
-        return data;
-      }));
+      const response=await fetch("/api/discovery/catalogue",{signal,cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok||!Array.isArray(data.opportunities))throw Error("Stored catalogue unavailable");
       if(signal?.aborted)return;
-      const records:Opportunity[]=results.flatMap(r=>r.status==="fulfilled"?r.value.opportunities:[]);
-      const removedIds=new Set<string>(results.flatMap(r=>r.status==="fulfilled"&&Array.isArray(r.value.removedIds)?r.value.removedIds:[]));
-      const failures=results.flatMap((r,i)=>r.status==="rejected"?[i===0?"Treasury unavailable":i===1?"Network unavailable":"Stored catalogue unavailable"]:(r.value.sources||[]).filter((s:{status:string})=>s.status!=="parsed").map((s:{source:string;status:string})=>s.source+": "+s.status));
-      setFeed(prev=>[...new Map([...(page===1?cachedRecords:prev),...records].filter(o=>o.id&&!removedIds.has(o.id)&&Date.parse(o.closing)>Date.now()).map(o=>[o.id,o])).values()]);
-      setFeedPage(page);setFeedMore(results[0].status==="fulfilled"&&Boolean(results[0].value.hasMore));
-      setFeedError(failures.join("; "));
+      setFeed(data.opportunities);
+      setFeedCheckedAt(data.checkedAt||null);
+      const failures=(data.sourceStatus||[]).filter((s:{status:string})=>!["parsed","disabled"].includes(s.status));
+      if(failures.length)setFeedError("Some official sources could not be read. Coverage is incomplete; check the original notices.");
+    }catch(e){
+      if(!signal?.aborted){setFeed([]);setFeedCheckedAt(null);setFeedError(e instanceof Error?e.message:"Unable to refresh catalogue");}
     }finally{if(!signal?.aborted)setFeedBusy(false);}
   }
   useEffect(()=>{
     if(!companyId)return;
     const controller=new AbortController();
-    void Promise.resolve().then(()=>{if(!controller.signal.aborted)return discover(1,controller.signal);});
+    void Promise.resolve().then(()=>{if(!controller.signal.aborted)return discover(controller.signal);});
     return ()=>controller.abort();
   },[companyId]);
-  const [now, setNow] = useState<number | null>(null);
 
   async function loadTenders(id: string) {
     const supabase = getSupabaseBrowserClient();
@@ -176,19 +166,20 @@ export default function TenderRadarPage() {
           <span className="rounded-full bg-amber-950 px-3 py-1 text-sm text-amber-200">{closingSoon} closing in 7 days</span>
         </div>
         <section className="tg-panel mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Public tender discovery</h2><Link href="/dashboard/preference" className="underline">Preference points calculator</Link><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
-          <p className="mt-2 text-sm">Stored catalogue and supported public procurement portals. Live Treasury retrieval is disabled. Verify amendments, closing dates and requirements at the official source.</p>
-          <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Direct source links remain available for manual verification. Structured-table extraction is enabled experimentally; unsupported or unavailable sources are reported separately.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
-          <input aria-label="Search loaded notices" placeholder="Search loaded notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Matched tender opportunities</h2><Link href="/dashboard/preference" className="underline">Preference points calculator</Link><button type="button" disabled={feedBusy} onClick={()=>discover()} className="tg-primary">{feedBusy?"Loading…":"Find open tenders"}</button></div>
+          <p className="mt-2 text-sm">Automatically refreshed official-source catalogue. Only notices aligned with your recorded services or CIDB grades are displayed. Verify all mandatory requirements, amendments and briefings at the original source.</p>
+          <details className="mt-4 rounded-lg border border-slate-600 p-3" open={!!feedError}><summary className="cursor-pointer font-semibold">Official procurement sources ({procurementSources.length})</summary><p className="mt-2 text-sm">Official sources with supported public HTML tables are collected on a schedule; unsupported or unavailable sources remain available for manual verification.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{procurementSources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-600 p-3 text-sky-300 underline">{s.name}</a>)}</div></details>
+          <input aria-label="Search loaded notices" placeholder="Search matched notices by keyword" value={keyword} onChange={e=>setKeyword(e.target.value)} className="mt-3 w-full rounded-lg border border-slate-500 px-3 py-2 text-slate-900 bg-white"/>
           {feedError&&<p role="alert" className="mt-3">{feedError}</p>}
-          <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={matchedOnly} onChange={e=>setMatchedOnly(e.target.checked)}/> Show service or CIDB matches only</label>
-          {rankedFeed.filter(({o,fit})=>(!matchedOnly||fit.relevant)&&[o.title,o.buyer,o.reference,...o.categories].join(" ").toLowerCase().includes(keyword.toLowerCase())).map(({o,fit})=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
-            <h3 className="font-bold">{o.title}</h3><p className="text-sm">{o.buyer} · {o.reference} · Closing {dateLabel(o.closing)}</p>
-            <p className="text-xs">Service fit: {fit.matches.join(", ")||"No direct keyword match"} · CIDB: {fit.cidb} · {fit.csd} · {fit.bee}. Preliminary screening only; verify tender documents and preference points.</p>
+          <label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={supplyOnly} onChange={e=>setSupplyOnly(e.target.checked)}/> One-off goods supply only (exclude complex work and deadlines within 7 days)</label>
+          {feedCheckedAt&&<p className="mt-3 text-xs text-slate-400">Catalogue last checked: {dateLabel(feedCheckedAt)} · {rankedFeed.length} profile matches</p>}
+          {!feedBusy&&visibleFeed.length===0&&<p className="mt-4 text-sm">No matching notices in the current catalogue. Update your <Link href="/dashboard/company" className="underline">company profile</Link> or check back after the next source refresh. Unrelated and expired notices are not shown. Notices not retrieved within 72 hours are withheld.</p>}
+          {visibleFeed.map(({o,fit})=><article key={o.id} className="mt-4 border-t border-slate-500 pt-4">
+            <h3 className="font-bold">{o.title}</h3><p className="text-sm">{o.buyer} · {o.reference} · Closing {dateLabel(o.closing)} · {o.province||'Province not stated'}</p>
+            <p className="text-xs">Service fit: {fit.matches.join(", ")||"No direct keyword match"} · CIDB: {fit.cidb} · {fit.csd} · {fit.bee}. Profile match, not confirmed eligibility. Verify tender documents, mandatory requirements and preference points.</p>
             <div className="flex flex-wrap gap-3 mt-2"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source notice</a>{o.documents.map((d,i)=><a key={i} href={d.url} target="_blank" rel="noreferrer" className="underline">{d.title||"Tender document"}</a>)}</div>
-            <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince("");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
+            <button type="button" className="tg-primary mt-3" onClick={()=>{setTitle(o.title.slice(0,300));setBuyer(o.buyer);setSource(o.source);setSourceUrl(o.sourceUrl);setReference(o.reference);setDescription(o.title);setProvince(o.province||"");setCategories(o.categories.join(", "));const d=new Date(o.closing);setClosing(new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16));}}>Prepare register entry</button>
           </article>)}
-          {feedMore&&<button type="button" disabled={feedBusy} onClick={()=>discover(feedPage+1)} className="tg-primary mt-4">Load more</button>}
         </section>
         <form onSubmit={addTender} className="mt-6 grid gap-4 rounded-2xl border border-slate-700 bg-slate-900/60 p-6 md:grid-cols-3">
           <h2 className="text-xl font-bold md:col-span-3">Add opportunity</h2>
