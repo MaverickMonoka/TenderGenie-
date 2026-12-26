@@ -1,31 +1,32 @@
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Radar, Calculator, ShieldCheck, FolderLock, Building2, FileCheck2, CheckCircle2 } from "lucide-react";
+import Brand from "@/components/Brand";
 
 const features = [
-  ["Tender Radar", "Track South African public-sector and private construction opportunities, eligibility criteria and deadlines."],
-  ["QS & BOQ Estimating", "Build measured quantities, traceable rates, cost build-ups and commercial checks."],
-  ["Compliance Vault", "Keep company returnables and tender evidence in private, company-scoped storage."],
-  ["Proposal Governance", "Create versioned responses, request approvals and record submission evidence."],
+  {title:"Tender Radar",description:"Discover relevant opportunities and manage bid deadlines.",href:"/dashboard/tenders",icon:Radar},
+  {title:"QS & BOQ",description:"Measure quantities and build traceable cost estimates.",href:"/dashboard/estimating",icon:Calculator},
+  {title:"Compliance Vault",description:"Manage returnables and private tender evidence.",href:"/dashboard/compliance",icon:ShieldCheck},
+  {title:"Contractor Hub",description:"Review bid readiness and manage project handover.",href:"/dashboard/contractor",icon:Building2},
 ];
+const stages=[{label:"Discover & qualify",Icon:Radar,detail:"Tender Radar"},{label:"Validate requirements",Icon:ShieldCheck,detail:"Compliance review"},{label:"Build your estimate",Icon:Calculator,detail:"Quantity surveying"},{label:"Prepare & approve",Icon:FileCheck2,detail:"Proposal governance"}];
 
 export default function Home() {
-  return <main className="min-h-screen px-5 py-10 md:px-10 md:py-16">
-    <div className="mx-auto max-w-7xl">
-      <nav className="flex items-center justify-between gap-4"><Link href="/" className="text-lg font-black tracking-tight">TENDER<span className="text-sky-300">genie</span><span className="ml-2 rounded bg-blue-600 px-2 py-1 text-xs text-white">AI</span></Link><Link href="/auth" className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-bold">Sign in</Link></nav>
-      <section className="grid items-center gap-12 py-20 md:grid-cols-[1.2fr_.8fr] md:py-28">
-        <div><p className="inline-flex rounded-full border border-sky-900 bg-sky-950/60 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-sky-200">Construction tender intelligence</p>
-          <h1 className="mt-6 max-w-4xl text-5xl font-black leading-tight md:text-7xl">Win the work.<br/><span className="text-sky-300">Control every bid.</span></h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Discover opportunities, assess eligibility, control compliance, price BOQs with traceable rates and govern every proposal through submission.</p>
-          <div className="mt-9 flex flex-wrap gap-3"><Link className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white hover:bg-blue-500" href="/dashboard">Open workspace</Link><Link className="rounded-xl border border-slate-600 px-6 py-3 font-bold hover:border-sky-300" href="/dashboard/estimating">QS estimator</Link></div>
-          <p className="mt-5 text-xs text-slate-500">Designed for construction contractors, estimators and tender teams.</p>
-        </div>
-        <div className="rounded-3xl border border-slate-700 bg-slate-900/80 p-6 shadow-2xl">
-          <div className="flex items-center justify-between"><p className="font-bold">Bid workflow</p><span className="rounded-full bg-blue-950 px-3 py-1 text-xs text-blue-200">Controlled process</span></div>
-          <div className="mt-5 space-y-3">{["Discover opportunity","Check eligibility","Review documents","Price the BOQ","Approve proposal","Record submission"].map((x,i)=><div key={x} className="flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/20 font-bold text-sky-300">{String(i+1).padStart(2,"0")}</span><span className="font-semibold">{x}</span><span className="ml-auto text-slate-600">→</span></div>)}</div>
-          <p className="mt-4 text-xs leading-5 text-slate-500">Submission stays under human approval. AI assistance does not replace compliance verification or professional QS judgement.</p>
-        </div>
-      </section>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{features.map(([title,description])=><article key={title} className="rounded-2xl border border-slate-700 bg-slate-900/60 p-5"><div className="mb-4 h-1 w-12 rounded-full bg-sky-400"/><h2 className="text-lg font-bold">{title}</h2><p className="mt-3 text-sm leading-6 text-slate-400">{description}</p></article>)}</section>
-      <footer className="mt-14 border-t border-slate-800 pt-5 text-xs text-slate-500">TenderGenie AI · Secure workflow foundation · Production integrations require environment configuration and verification.</footer>
-    </div>
+  return <main className="tg-home">
+    <header className="tg-public-header"><div className="tg-public-inner"><Brand/><nav aria-label="Public navigation"><Link href="#tools" className="tg-public-link">Explore tools</Link><Link href="/auth" className="tg-public-link">Sign in</Link><Link href="/dashboard" className="tg-primary tg-header-action">Workspace <ArrowUpRight size={15}/></Link></nav></div></header>
+    <section className="tg-home-hero"><div className="tg-home-grid">
+      <div className="tg-hero-copy"><div className="tg-hero-kicker"><span/> Construction tender intelligence</div>
+        <h1>Win the work.<br/><span>Control every bid.</span></h1>
+        <p>Find relevant opportunities, assess eligibility, price your BOQs and manage submissions in one connected workspace.</p>
+        <div className="tg-home-actions"><Link className="tg-primary" href="/dashboard">Open workspace <ArrowRight size={18}/></Link><Link className="tg-secondary" href="/dashboard/estimating">Explore QS estimator</Link></div>
+        <p className="tg-hero-note"><ShieldCheck size={17}/> Company-scoped records. Human-reviewed decisions.</p>
+      </div>
+      <div className="tg-flow-panel">
+        <div className="tg-flow-head"><div className="tg-flow-icon"><Radar size={25}/></div><div><h2>Bid workflow</h2><p>Opportunity to submission</p></div><CheckCircle2 className="tg-flow-check" size={23}/></div>
+        <div className="tg-flow-steps">{stages.map(({label,Icon,detail})=><div className="tg-flow-step" key={label}><span className="tg-flow-step-icon"><Icon size={21}/></span><div><h3>{label}</h3><p>{detail}</p></div><ArrowRight size={17} className="tg-flow-arrow"/></div>)}</div>
+        <div className="tg-flow-foot"><FolderLock size={16}/> Your evidence and approvals stay connected.</div>
+      </div>
+    </div></section>
+    <section className="tg-home-tools" id="tools"><div className="tg-public-inner tg-tools-inner"><div className="tg-tools-heading"><h2>Everything you need to bid.</h2><p>Built for contractors, estimators and tender teams.</p></div><div className="tg-home-feature-grid">{features.map(({title,description,href,icon:Icon})=><Link key={href} href={href} className="tg-panel tg-module"><div className="tg-feature-head"><span className="tg-module-icon"><Icon size={24}/></span><ArrowUpRight size={19}/></div><h3>{title}</h3><p>{description}</p></Link>)}</div></div></section>
+    <footer className="tg-public-footer"><div className="tg-public-inner"><Brand/><span>AI assistance requires human review. Submission remains under your control.</span></div></footer>
   </main>;
 }

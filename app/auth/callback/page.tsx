@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Brand from "@/components/Brand";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -30,10 +31,10 @@ export default function AuthCallbackPage() {
     return () => { active = false; };
   }, [router]);
 
-  return <main className="min-h-screen px-5 py-16"><div className="mx-auto max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-7">
-    <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-300">TenderGenie secure access</p>
+  return <main className="tg-auth"><div className="tg-auth-wrap"><div className="tg-auth-brand"><Brand/></div><section className="tg-auth-card">
+    <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">TenderGenie secure access</p>
     <h1 className="mt-3 text-2xl font-extrabold">Email confirmation</h1>
-    <p role="status" className="mt-4 text-slate-300">{message}</p>
-    <Link href="/auth" className="mt-6 inline-block font-semibold text-sky-300 underline">Return to sign in</Link>
-  </div></main>;
+    <p role="status" className="mt-4 text-slate-600">{message}</p>
+    <Link href="/auth" className="mt-6 inline-block font-semibold text-blue-700 underline">Return to sign in</Link>
+  </section></div></main>;
 }

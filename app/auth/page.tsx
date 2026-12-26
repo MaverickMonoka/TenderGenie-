@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Brand from "@/components/Brand";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -56,11 +58,11 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="min-h-screen px-5 py-12">
-      <div className="mx-auto max-w-md">
-        <Link href="/" className="text-sm font-semibold text-sky-300">← TenderGenie AI</Link>
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-7 text-slate-900 shadow-xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Secure workspace</p>
+    <main className="tg-auth">
+      <div className="tg-auth-wrap">
+        <div className="tg-auth-brand"><Brand/><Link href="/" className="tg-auth-back"><ArrowLeft size={16}/> Home</Link></div>
+        <section className="tg-auth-card">
+          <p className="tg-auth-secure"><ShieldCheck size={16}/> Secure workspace</p>
           <h1 className="mt-3 text-3xl font-extrabold">{mode === "signin" ? "Sign in" : "Create your account"}</h1>
           <p className="mt-2 text-sm text-slate-600">Your company documents and tender records stay behind authenticated, company-scoped access controls.</p>
           <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
@@ -77,7 +79,7 @@ export default function AuthPage() {
             <label className="block text-sm font-semibold">Password
               <input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 font-normal outline-none focus:border-blue-600" placeholder="At least 8 characters" />
             </label>
-            <button disabled={busy} className="w-full rounded-lg bg-blue-700 px-4 py-3 font-bold text-white disabled:opacity-60">{busy ? "Please wait…" : mode === "signin" ? "Sign in securely" : "Create account"}</button>
+            <button disabled={busy} className="tg-primary w-full disabled:opacity-60">{busy ? "Please wait…" : mode === "signin" ? "Sign in securely" : "Create account"}</button>
           </form>
           {message && <p role="status" className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{message}</p>}
           <p className="mt-5 text-xs leading-5 text-slate-500">Account creation depends on the configured Supabase Auth project and email confirmation settings. Never upload passwords or API keys as tender documents.</p>
