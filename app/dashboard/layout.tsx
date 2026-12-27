@@ -45,7 +45,7 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
  useEffect(()=>{
    if(auth==="ready")activeTab.current?.scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"});
  },[pathname,auth]);
- if(auth!=="ready")return <main className="grid min-h-screen place-items-center bg-slate-100 p-6 text-slate-900"><section className="max-w-md rounded-2xl border bg-white p-6 shadow-sm"><Brand className="mb-5"/><h1 className="text-xl font-bold">{auth==="loading"?"Opening your workspace":"Unable to connect"}</h1><p role="status" className="mt-3 text-slate-600">{auth==="loading"?"Checking your secure session…":"Check your connection or application configuration, then sign in again."}</p>{auth==="error"&&<Link href="/auth" className="mt-4 inline-block rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">Return to sign in</Link>}</section></main>;
+ if(auth!=="ready")return <main className="tg-auth-loading"><section className="tg-panel"><Brand className="mb-5"/><h1 className="text-xl font-bold">{auth==="loading"?"Opening your workspace":"Unable to connect"}</h1><p role="status" className="mt-3 text-slate-600">{auth==="loading"?"Checking your secure session…":"Check your connection or application configuration, then sign in again."}</p>{auth==="error"&&<Link href="/auth" className="mt-4 inline-block rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">Return to sign in</Link>}</section></main>;
  const current=nav.find(n=>n.href===pathname);
  return <div className="tg-workspace">
    <a className="tg-skip" href="#workspace-content">Skip to content</a>
