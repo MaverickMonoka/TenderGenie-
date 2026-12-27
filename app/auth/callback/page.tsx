@@ -14,11 +14,18 @@ export default function AuthCallbackPage() {
     let active = true;
     async function complete() {
       try {
-        const code = new URLSearchParams(window.location.search).get("code");
-        if (!code) throw new Error("Confirmation code is missing or expired. Return to sign in and request a new confirmation email.");
+        // The shared browser client automatically detects implicit URL fragments
+        // and supported PKCE redirects. Do not require a code or exchange it twice.
+        const query = new URLSearchParams(window.location.search);
+        const fragment = new URLSearchParams(window.location.hash.slice(1));
+        if (query.has("error") || query.has("error_code") || fragment.has("error") || fragment.has("error_code")) {
+          throw new Error("This confirmation link is invalid or expired. Return to sign in to request a new email.");
+        }
         const supabase = getSupabaseBrowserClient();
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
-        if (error) throw error;
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error || !user) {
+          throw new Error("Your email may already be confirmed, or this link has expired. Sign in with your email and password, or request a new confirmation email.");
+        }
         if (!active) return;
         setMessage("Email confirmed. Opening your workspace…");
         router.replace("/dashboard");
