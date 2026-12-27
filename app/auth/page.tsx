@@ -15,6 +15,26 @@ export default function AuthPage() {
   const [companyName, setCompanyName] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [resending, setResending] = useState(false);
+
+  async function resendConfirmation() {
+    if (!email.trim() || resending || busy) return;
+    setResending(true);
+    setMessage("");
+    try {
+      const { error } = await getSupabaseBrowserClient().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) throw error;
+      setMessage("If your account is awaiting confirmation, a new confirmation email has been requested. Check your inbox and spam folder.");
+    } catch {
+      setMessage("Unable to request a confirmation email. Check your address and try again later.");
+    } finally {
+      setResending(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,6 +101,7 @@ export default function AuthPage() {
             </label>
             <button disabled={busy} className="tg-primary w-full disabled:opacity-60">{busy ? "Please wait…" : mode === "signin" ? "Sign in securely" : "Create account"}</button>
           </form>
+          <button type="button" disabled={busy || resending || !email.trim()} onClick={resendConfirmation} className="mt-4 text-sm font-semibold text-blue-700 underline disabled:opacity-50">{resending ? "Requesting confirmation…" : "Resend confirmation email"}</button>
           {message && <p role="status" className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{message}</p>}
           <p className="mt-5 text-xs leading-5 text-slate-500">Account creation depends on the configured Supabase Auth project and email confirmation settings. Never upload passwords or API keys as tender documents.</p>
         </section>
