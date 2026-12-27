@@ -55,11 +55,17 @@ export default function AuthPage() {
         }
         if (!data.user) throw new Error("Authentication returned no user. Please sign in again.");
         if (companyName.trim()) {
-          const { error: companyError } = await supabase.from("companies").insert({
-            name: companyName.trim(),
-            created_by: data.user.id,
+          const { error: companyError } = await supabase.rpc("create_company_workspace", {
+            p_name: companyName.trim(),
+            p_cidb: null,
+            p_province: null,
           });
-          if (companyError) throw companyError;
+          if (companyError) {
+            // The auth account is already created; do not suggest creating it again.
+            router.push("/dashboard/company");
+            router.refresh();
+            return;
+          }
         }
         router.push("/dashboard");
         router.refresh();
@@ -91,7 +97,7 @@ export default function AuthPage() {
           </div>
           <form className="mt-6 space-y-4" onSubmit={submit}>
             {mode === "signup" && <label className="block text-sm font-semibold">Company name (optional)
-              <input value={companyName} onChange={e => setCompanyName(e.target.value)} maxLength={180} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 font-normal outline-none focus:border-blue-600" placeholder="Registered business name" />
+              <input value={companyName} onChange={e => setCompanyName(e.target.value)} maxLength={160} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 font-normal outline-none focus:border-blue-600" placeholder="Registered business name" />
             </label>}
             <label className="block text-sm font-semibold">Email address
               <input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 font-normal outline-none focus:border-blue-600" placeholder="you@company.co.za" />
