@@ -252,3 +252,15 @@ body,.tg-workspace,.tg-home,.tg-auth{
 .tg-auth-loading .text-slate-600{color:var(--tg-muted)}
 :focus-visible{outline-color:#a0e5ff}
 @media(max-width:680px){.tg-metric-number{overflow-wrap:anywhere}.tg-dashboard-actions .tg-primary,.tg-dashboard-actions .tg-secondary{min-width:130px}}
+
+/* Sign-in methods maintain the dark blue workspace; Google uses its approved light button treatment. */
+.tg-google-button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #747775;border-radius:8px;background:#fff;color:#1f1f1f;font:500 14px/20px Arial,sans-serif;padding:10px 12px;cursor:pointer}
+.tg-google-icon{display:block;flex:0 0 24px;width:24px;height:24px;background:center/contain no-repeat url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC8klEQVR4Ae3AA6AkWZbG8f937o3IzKdyS2Oubdu2bdu2bdu2bWmMnpZKr54yMyLu+Xa3anqmhztr1a/aNv99CP57Efz3IvjvRfDfi+C/F8F/Lyr/SuMTH8fq536S6elPod11Bx4HyqkzdC/x0sxe+w3oX/6V+VdAts2LoN17D/tf+jmMf/MXvDD1xV+KnU/6bMr1N/IiQLbNv2B83N9x6TM/Ae9e4EXRvewrcvxLv54XAbJtXoh27j4uvv+74IN9HqjcdAv1YY/EmUxPfRJ51x0A1Ec8mmNf+vXE9g4vAir/gv0v/Wx8sM/94sw1bH3kJzF7ldfggda/91usfvln2f7kzyG2d3gRIdvmBfDF3+fou96eo1+5CVoQp05z/Ku+jXLDjfwHofJC5D3fz+ylLlCuW3L4kw9h8/0+jHLDjfwHQrbNCzD98cvC4d8DkNMpute/A5XCA33Rz655YV79kYXXeHTlBaDywqxu435x6lGoFJ7br//9xAuzNYPXeHTlBaDyn2yYeGGovDDzm+HwHwBYHT2dRTZKFB7oppPigcYG914y9zu+KV4IKi9Ebr88cfgPPGna4VMuPJYPfMbv8WYPeW0e6Hs+eIMH+uk/H/m6Xx243y2ngheC4IXIa9+Fn1/dzAfsvgZ35SZf/7c/wB0H9/KCXDoyP/FnI/cT8IoPK7wQBC/E/PTr8uub781AAeDc6iIf/Jufye/d9ec8tydefDof/SO3ctdFc7/Xe/HCsQ3xQiDb5oW47+g87/zLH8v+eMgD3bJ1PY888RCKgmfs38UTLj4N5Zz5vR9Id/RybM7g295/wbXHghcC2Tb/gr879yQ+/ve/hAvrS7worl2/NZ/3mu/Cyzy48C8geBG8xOlH8j1v8MW83DUvxr/kwds38uVv8aq8zIMLLwJk2/wrPO7CU/iJp/wqT7l0G3cc3MO6DZyaH+fFTz2S173plXidm16JUPAiQrbNfx+C/14E/70I/nsR/Pci+O9F8N+LfwSudfYMkDGztgAAAABJRU5ErkJggg==")}
+.tg-google-button:hover:not(:disabled){background:#f2f2f2}
+.tg-auth-divider{display:flex;align-items:center;gap:12px;color:var(--tg-muted);font-size:12px;margin:18px 0 12px}
+.tg-auth-divider span{height:1px;background:var(--tg-line);flex:1}
+.tg-auth-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg-auth-methods button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--tg-line);border-radius:8px;padding:9px 6px;color:#d6e8ff;background:#12346f;font-size:14px;font-weight:650}
+.tg-auth-methods button[aria-pressed=true]{border-color:#a4dcff;background:#2a67b7;color:#fff}
+.tg-google-button:focus-visible,.tg-auth-methods button:focus-visible{outline:2px solid #a4dcff;outline-offset:3px}
+.tg-google-button:disabled,.tg-auth-methods button:disabled{opacity:.6;cursor:not-allowed}

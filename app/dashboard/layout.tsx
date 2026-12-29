@@ -27,7 +27,7 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
  const [expanded,setExpanded]=useState(false);
  const activeTab=useRef<HTMLAnchorElement>(null);
  const [auth,setAuth]=useState<"loading"|"ready"|"error">("loading");
- const [email,setEmail]=useState("");
+ const [account,setAccount]=useState("");
  useEffect(()=>{
    let active=true;
    try {
@@ -35,7 +35,7 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
      client.auth.getUser().then(({data,error})=>{
        if(!active)return;
        if(!data.user){if(error && error.name!=="AuthSessionMissingError"){setAuth("error");return;}router.replace("/auth");return;}
-       setEmail(data.user.email||"");setAuth("ready");
+       setAccount(data.user.email || (data.user.phone ? ("+" + data.user.phone.replace(/^\+/, "")) : ""));setAuth("ready");
      }).catch(()=>{if(active)setAuth("error");});
      const {data:{subscription}}=client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")router.replace("/auth");});
      return ()=>{active=false;subscription.unsubscribe();};
@@ -53,7 +53,7 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
      <header className="tg-topbar">
        <Brand href="/dashboard"/>
        <div className="tg-header-controls">
-         <Link href="/dashboard/company" className="tg-account" title={email}><span className="tg-avatar">{(email[0]||"U").toUpperCase()}</span><span>{email||"Company profile"}</span></Link>
+         <Link href="/dashboard/company" className="tg-account" title={account}><span className="tg-avatar">{account.includes("@") ? account[0].toUpperCase() : "U"}</span><span>{account||"Company profile"}</span></Link>
          <button className="tg-tools-toggle" type="button" aria-label={expanded?"Close tools menu":"Open tools menu"} aria-expanded={expanded} aria-controls="workspace-nav" onClick={()=>setExpanded(v=>!v)}>{expanded?<X size={21}/>:<Menu size={21}/>}<span>All tools</span></button>
        </div>
      </header>

@@ -8,7 +8,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const [message, setMessage] = useState("Confirming your email address…");
+  const [message, setMessage] = useState("Completing secure sign-in…");
 
   useEffect(() => {
     let active = true;
@@ -19,19 +19,19 @@ export default function AuthCallbackPage() {
         const query = new URLSearchParams(window.location.search);
         const fragment = new URLSearchParams(window.location.hash.slice(1));
         if (query.has("error") || query.has("error_code") || fragment.has("error") || fragment.has("error_code")) {
-          throw new Error("This confirmation link is invalid or expired. Return to sign in to request a new email.");
+          throw new Error("This sign-in or confirmation link is invalid or expired. Return to sign in and try again.");
         }
         const supabase = getSupabaseBrowserClient();
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error || !user) {
-          throw new Error("Your email may already be confirmed, or this link has expired. Sign in with your email and password, or request a new confirmation email.");
+          throw new Error("No authenticated session was found. If confirming your email, it may already be confirmed. Return to sign in and try again.");
         }
         if (!active) return;
-        setMessage("Email confirmed. Opening your workspace…");
+        setMessage("Sign-in complete. Opening your workspace…");
         router.replace("/dashboard");
         router.refresh();
       } catch (e) {
-        if (active) setMessage(e instanceof Error ? e.message : "Unable to complete email confirmation.");
+        if (active) setMessage(e instanceof Error ? e.message : "Unable to complete sign-in.");
       }
     }
     complete();
@@ -40,7 +40,7 @@ export default function AuthCallbackPage() {
 
   return <main className="tg-auth"><div className="tg-auth-wrap"><div className="tg-auth-brand"><Brand/></div><section className="tg-auth-card">
     <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">TenderGenie secure access</p>
-    <h1 className="mt-3 text-2xl font-extrabold">Email confirmation</h1>
+    <h1 className="mt-3 text-2xl font-extrabold">Completing secure sign-in</h1>
     <p role="status" className="mt-4 text-slate-600">{message}</p>
     <Link href="/auth" className="mt-6 inline-block font-semibold text-blue-700 underline">Return to sign in</Link>
   </section></div></main>;
