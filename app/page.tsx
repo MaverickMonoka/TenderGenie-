@@ -18,7 +18,7 @@ export default function Home() {
       <div><p className="tg-public-kicker">SOUTH AFRICAN TENDER WORKSPACE</p>
         <h1>Bid Smart.<br/><span>Bid Sharp.</span><br/>Bid Early.</h1>
         <p className="tg-public-intro">Find relevant opportunities, review requirements and prepare your bid in one workspace built for South African businesses.</p>
-        <div className="tg-public-actions"><Link href="/auth" className="tg-public-cta">Create an account <ArrowRight size={19}/></Link><a href="#tools" className="tg-public-secondary">Explore tools</a></div>
+        <div className="tg-public-actions"><Link href="/auth" className="tg-public-cta">Get started <ArrowRight size={19}/></Link><a href="#tools" className="tg-public-secondary">Explore tools</a></div>
         <p className="tg-public-note">For suppliers, contractors and bid teams.</p>
       </div>
       <div className="tg-public-preview" aria-label="Illustration of the bid preparation workflow">

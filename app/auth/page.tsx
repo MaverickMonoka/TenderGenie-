@@ -213,7 +213,12 @@ export default function AuthPage() {
             ))}
           </div>
           <button type="button" disabled={busy} onClick={googleSignIn} className="tg-google-button mt-5 w-full">
-            <span className="tg-google-icon" aria-hidden="true"/>
+            <svg className="tg-google-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.1h11c-.5 2.6-2 4.8-4.2 6.3v5.2h6.8c4-3.7 6-9 6-15.3z"/>
+              <path fill="#34A853" d="M24 44c5.6 0 10.2-1.9 13.6-5.2l-6.8-5.2c-1.9 1.3-4.2 2-6.8 2-5.4 0-10-3.7-11.6-8.6H5.4v5.4C8.8 39.3 15.8 44 24 44z"/>
+              <path fill="#FBBC05" d="M12.4 27c-.4-1.3-.6-2.6-.6-4s.2-2.7.6-4v-5.4H5.4C4.5 16.6 4 19.7 4 23s.5 6.4 1.4 9.4z"/>
+              <path fill="#EA4335" d="M24 10.4c3 0 5.6 1 7.7 3l5.8-5.8C34 4.3 29.5 2 24 2 15.8 2 8.8 6.7 5.4 13.6l7 5.4c1.6-4.9 6.2-8.6 11.6-8.6z"/>
+            </svg>
             {pending === "google" ? "Connecting to Google…" : "Continue with Google"}
           </button>
           <div className="tg-auth-divider"><span/>or continue with<span/></div>
