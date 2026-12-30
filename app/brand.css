@@ -1,0 +1,62 @@
+/* TenderGenie brand and public site */
+.tg-logo-lockup{display:inline-flex;align-items:center;gap:10px;color:#f5f8ff;text-decoration:none;line-height:1.05}
+.tg-logo-mark{width:44px;height:40px;flex:none}
+.tg-logo-type{display:flex;flex-direction:column;gap:5px}
+.tg-logo-name{font:800 23px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.065em}
+.tg-logo-name span{color:#42c8ff}
+.tg-logo-tagline{font:650 10px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.005em;color:#bad6f8}
+.tg-desktop-brand{padding:0 7px 20px}
+.tg-public{background:#08152d;color:#f1f6ff;min-height:100vh;font-family:ui-sans-serif,system-ui,sans-serif}
+.tg-public-width{width:min(1180px,calc(100% - 48px));margin:auto}
+.tg-public-nav{border-bottom:1px solid #263c5b;background:#0a1832}
+.tg-public-nav .tg-public-width,.tg-public-nav nav,.tg-public-actions,.tg-public-footer .tg-public-width{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.tg-public-nav .tg-public-width{min-height:80px}
+.tg-public-nav nav{font-size:14px;font-weight:650}
+.tg-public-signin,.tg-public-secondary,.tg-public-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 18px;border-radius:10px;font-weight:750}
+.tg-public-signin,.tg-public-secondary{border:1px solid #42618d;color:#e0edff}
+.tg-public-cta{background:#2878ff;color:white}
+.tg-public-cta:hover{background:#1465ed}
+.tg-public-hero{background:radial-gradient(ellipse at 85% 20%,#123c83,transparent 55%),linear-gradient(135deg,#0b1934,#09152b);padding:clamp(50px,8vw,110px) 0}
+.tg-public-hero-grid{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(30px,6vw,90px)}
+.tg-public-kicker{font-size:11px;letter-spacing:.16em;font-weight:800;color:#63d6f5}
+.tg-public-hero h1{font-size:clamp(48px,7.8vw,108px);line-height:.98;letter-spacing:-.07em;font-weight:850;margin:20px 0}
+.tg-public-hero h1 span{color:#40bfff}
+.tg-public-intro{font-size:clamp(17px,2vw,22px);line-height:1.55;color:#bed0e8;max-width:620px}
+.tg-public-actions{justify-content:flex-start;flex-wrap:wrap;margin-top:28px}
+.tg-public-note,.tg-public-preview>p{font-size:13px;color:#9fb7d6;margin-top:16px}
+.tg-public-preview{border:1px solid #365982;background:#102546;border-radius:24px;padding:24px;box-shadow:0 20px 60px #020a1c77}
+.tg-preview-heading,.tg-preview-row{display:flex;align-items:center;gap:14px}
+.tg-preview-heading{margin-bottom:22px}
+.tg-preview-heading strong,.tg-preview-heading small{display:block}
+.tg-preview-heading small{color:#a8bedb;font-size:12px;margin-top:3px}
+.tg-preview-mark{width:44px;height:40px}
+.tg-preview-row{background:#152e54;border:1px solid #27466d;border-radius:12px;margin-top:9px;padding:13px;font-weight:650;font-size:14px}
+.tg-preview-row>svg:last-child{margin-left:auto;color:#74d9ff}
+.tg-preview-number{color:#72cfff;font-size:12px}
+.tg-public-tools{padding:56px 0}
+.tg-public-tools h2{font-size:clamp(28px,4vw,46px);letter-spacing:-.045em;margin:8px 0 24px;font-weight:800}
+.tg-public-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tg-public-tool-grid article{background:#102342;border:1px solid #284365;border-radius:16px;padding:20px}
+.tg-public-tool-grid svg{color:#53c9ff}
+.tg-public-tool-grid h3{font-size:18px;font-weight:750;margin:14px 0 8px}
+.tg-public-tool-grid p{font-size:14px;line-height:1.6;color:#b8cce5}
+.tg-public-footer{border-top:1px solid #284365;padding:20px 0;color:#a8bedb;font-size:12px}
+.tg-public-footer .tg-public-width{flex-wrap:wrap}
+.tg-auth{min-height:100vh;background:#0b1934;color:#eef5ff;padding:36px 20px}
+.tg-auth-wrap{max-width:480px;margin:auto}
+.tg-auth-brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.tg-auth-back,.tg-auth-secure{display:inline-flex;align-items:center;gap:6px;color:#9edcff;font-size:13px}
+.tg-auth-card{background:#142b4c;border:1px solid #365273;border-radius:20px;padding:24px}
+.tg-auth-card .text-slate-600,.tg-auth-card .text-slate-500{color:#b7cbe3}
+.tg-auth-card .bg-slate-100{background:#0d2140}
+.tg-auth-card .bg-white{background:#285693;color:white}
+.tg-auth-card input{background:#0d2140;color:#f0f6ff;border:1px solid #49668b;min-height:44px}
+.tg-google-button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border-radius:8px;background:white;color:#202124;font-weight:600}
+.tg-google-icon{display:inline-block;width:20px;height:20px}
+.tg-auth-divider{display:flex;align-items:center;gap:10px;color:#a8bedb;font-size:12px;margin:18px 0}
+.tg-auth-divider span{height:1px;background:#365273;flex:1}
+.tg-auth-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg-auth-methods button{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;border:1px solid #49668b;border-radius:8px}
+.tg-auth-methods button[aria-pressed=true]{background:#285693}
+@media(max-width:800px){.tg-public-hero-grid{grid-template-columns:1fr}.tg-public-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-public-width{width:calc(100% - 32px)}.tg-public-nav nav>a:first-child{display:none}.tg-logo-tagline{font-size:9px}.tg-logo-name{font-size:20px}.tg-logo-mark{width:35px;height:32px}}
+@media(max-width:400px){.tg-public-tool-grid{grid-template-columns:1fr}.tg-public-signin{padding:8px 10px}.tg-public-nav .tg-logo-tagline{display:none}}
