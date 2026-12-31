@@ -7,7 +7,8 @@ import {getSupabaseBrowserClient} from "@/lib/supabase/client";
 const modules=[
  {title:"Contractor hub",description:"Review matched bids, readiness, project progress and BOQ risks.",href:"/dashboard/contractor",icon:Building2},
  {title:"Tender Radar",description:"Discover, qualify and track bid deadlines.",href:"/dashboard/tenders",icon:Radar},
- {title:"Briefing Desk",description:"Schedule sessions, export calendar reminders and prepare approved-representation request drafts.",href:"/dashboard/briefings",icon:CalendarClock},
+ {title:"Briefing Desk",description:"Schedule sessions, export calendar reminders and prepare representation request drafts.",href:"/dashboard/briefings",icon:CalendarClock},
+ {title:"Field Network",description:"Request local representation with distance-based pricing and service-area matching.",href:"/dashboard/field-network",icon:Building2},
  {title:"Compliance",description:"Check mandatory returnables and evidence.",href:"/dashboard/compliance",icon:ShieldCheck},
  {title:"BOQ & Estimating",description:"Build measured quantities and cost estimates.",href:"/dashboard/estimating",icon:Calculator},
  {title:"Engineering Toolkit",description:"Estimate civil and building quantities, reinforcement and plant productivity.",href:"/dashboard/engineering",icon:Calculator},
