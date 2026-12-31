@@ -7,7 +7,8 @@ export function validRoutePoint(value: unknown): value is RoutePoint {
     typeof lon === "number" && Number.isFinite(lon) && lon >= -180 && lon <= 180;
 }
 export class RouteLookupError extends Error {
-  constructor(public readonly status: number, message: string) { super(message); }
+  readonly status: number;
+  constructor(status: number, message: string) { super(message); this.status = status; }
 }
 export async function lookupDrivingRoute(key: string | undefined, origin: RoutePoint, venue: RoutePoint, request: typeof fetch = fetch) {
   if (!key?.trim()) throw new RouteLookupError(503, "Automatic routing is not configured. Record a manually verified route instead.");
