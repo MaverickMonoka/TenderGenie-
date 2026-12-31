@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
 import {useEffect,useState} from "react";
-import {LayoutDashboard, Radar, Calculator, BookOpen, ShieldCheck, FolderLock, Building2, FileCheck2, Menu, X, ArrowUpRight} from "lucide-react";
+import {LayoutDashboard, Radar, Calculator, BookOpen, ShieldCheck, FolderLock, Building2, FileCheck2, Menu, X, ArrowUpRight, CalendarDays} from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
 import {getSupabaseBrowserClient} from "@/lib/supabase/client";
 
@@ -10,6 +10,7 @@ const nav = [
  {href:"/dashboard",label:"Overview",icon:LayoutDashboard},
  {href:"/dashboard/contractor",label:"Contractor hub",icon:Building2},
  {href:"/dashboard/tenders",label:"Tender Radar",icon:Radar},
+ {href:"/dashboard/briefings",label:"Briefing Desk",icon:CalendarDays},
  {href:"/dashboard/compliance",label:"Compliance",icon:ShieldCheck},
  {href:"/dashboard/estimating",label:"BOQ & Estimating",icon:Calculator},
  {href:"/dashboard/engineering",label:"Engineering",icon:Calculator},
