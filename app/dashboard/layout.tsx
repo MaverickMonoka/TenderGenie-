@@ -10,8 +10,8 @@ const nav = [
  {href:"/dashboard",label:"Overview",icon:LayoutDashboard},
  {href:"/dashboard/contractor",label:"Contractor hub",icon:Building2},
  {href:"/dashboard/tenders",label:"Tender Radar",icon:Radar},
- {href:"/dashboard/briefings",label:"Briefing Desk",icon:CalendarDays},
- {href:"/dashboard/field-network",label:"Field Network",icon:Users},
+ {href:"/dashboard/briefings",label:"Briefing Calendar",icon:CalendarDays},
+ {href:"/dashboard/field-network",label:"BIDEALS Connect",icon:Users},
  {href:"/dashboard/compliance",label:"Compliance",icon:ShieldCheck},
  {href:"/dashboard/estimating",label:"BOQ & Estimating",icon:Calculator},
  {href:"/dashboard/engineering",label:"Engineering",icon:Calculator},
@@ -45,9 +45,9 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
  const current=nav.find(n=>n.href===pathname);
  return <div className="tg-workspace">
    <a className="tg-skip" href="#workspace-content">Skip to content</a>
-   <header className="tg-mobile-header"><Link href="/dashboard" className="tg-brand">TENDER<span>genie</span><small>AI</small></Link><button type="button" aria-label={expanded?"Close navigation":"Open navigation"} aria-expanded={expanded} aria-controls="workspace-nav" onClick={()=>setExpanded(v=>!v)}>{expanded?<X/>:<Menu/>}</button></header>
+   <header className="tg-mobile-header"><Link href="/dashboard" className="tg-brand">BIDEALS<span>.</span></Link><button type="button" aria-label={expanded?"Close navigation":"Open navigation"} aria-expanded={expanded} aria-controls="workspace-nav" onClick={()=>setExpanded(v=>!v)}>{expanded?<X/>:<Menu/>}</button></header>
    <aside id="workspace-nav" className={`tg-sidebar ${expanded?"tg-sidebar-open":""}`}>
-     <Link href="/dashboard" className="tg-brand tg-desktop-brand">TENDER<span>genie</span><small>AI</small></Link>
+     <Link href="/dashboard" className="tg-brand tg-desktop-brand">BIDEALS<span>.</span></Link>
      <p className="tg-nav-heading">BID WORKSPACE</p>
      <nav aria-label="Workspace navigation">{nav.map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current={pathname===href?"page":undefined} className="tg-nav-link" onClick={()=>setExpanded(false)}><Icon size={19} aria-hidden="true"/><span>{label}</span></Link>)}</nav>
      <div className="tg-sidebar-footer"><Link className="tg-nav-link" href="/"><ArrowUpRight size={17}/> Main website</Link><SignOutButton/></div>
