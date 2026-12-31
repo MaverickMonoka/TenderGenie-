@@ -63,7 +63,7 @@ export default function BriefingsPage(){
    if(error||!data)throw new Error("Could not save this briefing. Check your company access and briefing database configuration.");
    setRows(prev=>[...prev,data as Briefing].sort((a,b)=>a.starts_at.localeCompare(b.starts_at)));
    setForm(empty);
-   setNotice(mode==="representative"?"Representation request draft saved. No representative has been assigned, booked or paid.":"Briefing scheduled. Download its calendar invitation to enable reminders in your own calendar.");
+   setNotice(mode==="representative"?"Representation request draft saved. Open Field Network to submit it for distance-based review. No representative has been assigned, booked or paid.":"Briefing scheduled. Download its calendar invitation to enable reminders in your own calendar.");
   }catch(e){setError(e instanceof Error?e.message:"Unable to save briefing.");}finally{setBusy(false);}
  }
  async function cancel(id:string){
@@ -81,7 +81,7 @@ export default function BriefingsPage(){
  }
  const current=rows.filter(r=>r.company_id===companyId);
  return <main className="px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
-  <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="tg-eyebrow">FIELD NETWORK</p><h1 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">Briefing desk</h1><p className="mt-2 max-w-2xl text-slate-400">Plan every compulsory session. Prepare a request for a local representative when the tender permits it.</p></div><Link href="/dashboard/tenders" className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-bold">Tender Radar</Link></div>
+  <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="tg-eyebrow">FIELD NETWORK</p><h1 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">Briefing desk</h1><p className="mt-2 max-w-2xl text-slate-400">Plan every compulsory session. Prepare a request for a local representative when the tender permits it.</p></div><Link href="/dashboard/tenders" className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-bold">Tender Radar</Link><Link href="/dashboard/field-network" className="tg-primary">Field Network</Link></div>
   <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">{[["Scheduled",current.filter(r=>r.status==="scheduled").length],["Representation drafts",current.filter(r=>r.status==="representation_draft").length],["Cancelled",current.filter(r=>r.status==="cancelled").length]].map(([name,n])=><div className="tg-panel" key={name}><p className="text-sm text-slate-400">{name}</p><p className="mt-2 text-3xl font-black">{n}</p></div>)}</div>
   {error&&<p className="tg-notice mt-4" role="alert">{error}</p>}{notice&&<p className="mt-4 rounded-lg border border-sky-800 bg-sky-950 p-3 text-sm text-sky-100" role="status">{notice}</p>}
   {loading?<p className="mt-5 text-slate-400" role="status">Loading your workspace…</p>:companies.length===0?<div className="tg-panel mt-5"><p>Create a company before scheduling a briefing.</p><Link className="tg-primary mt-3" href="/dashboard/company">Company profile</Link></div>:<>
@@ -102,8 +102,8 @@ export default function BriefingsPage(){
      <h3 className="flex items-center gap-2 font-bold text-sky-100"><ShieldCheck size={19}/> Representation eligibility</h3><p className="text-sm text-slate-300">This pilot saves a private request draft only. Check the original notice or written buyer clarification. Some briefings require specific personnel or limit representatives to one bidder.</p>
      <label className={label}>Does the tender allow external representation?<select className={field} value={form.permission} onChange={e=>change("permission",e.target.value)}><option value="unknown">Not confirmed</option><option value="permitted">Permitted by the tender or written clarification</option><option value="prohibited">Not permitted</option></select></label>
      <label className={label}>Permission evidence (clause/page or written buyer confirmation)<textarea className={field} required maxLength={1500} rows={3} value={form.evidence} onChange={e=>change("evidence",e.target.value)}/></label>
-     <label className={label}>Illustrative attendance budget (ZAR)<input className={field} required type="number" min="1" max="10000" step=".01" value={form.budget} onChange={e=>change("budget",e.target.value)}/></label>
-     <div className="rounded-lg bg-slate-950 p-3 text-sm"><div className="flex justify-between"><span>Indicative customer fee</span><strong>{zar(quote.totalCents)}</strong></div><div className="mt-2 flex justify-between text-slate-400"><span>Representative share (80%)</span><span>{zar(quote.representativeCents)}</span></div><div className="mt-2 flex justify-between text-sky-300"><span>Platform commission (20%)</span><span>{zar(quote.platformCents)}</span></div><p className="mt-3 text-xs text-slate-400">Proposed split, not a binding quote. No payments are enabled. Travel, processing charges and applicable taxes are not included.</p></div>
+     <label className={label}>Attendance budget (ZAR)<input className={field} required type="number" min="1" max="10000" step=".01" value={form.budget} onChange={e=>change("budget",e.target.value)}/></label>
+     <div className="rounded-lg bg-slate-950 p-3 text-sm"><div className="flex justify-between"><span>Budget only (not a quote)</span><strong>{zar(quote.totalCents)}</strong></div><p className="mt-3 text-xs text-slate-400">Field Network proposes R450 base plus R5 per kilometre driven (return trip). The operator verifies the local representative’s road distance. A final quote and payment are not yet enabled.</p></div>
      <p className="text-xs text-slate-400">A real booking will require independently verified permission, an authorised representative, conflict checks and agreed proof of attendance.</p>
     </div>}
     <button type="submit" className="tg-primary w-full justify-center" disabled={busy||(mode==="representative"&&form.permission!=="permitted")}>{busy?"Saving…":mode==="self"?"Schedule briefing":"Save request draft"}</button>
@@ -114,7 +114,7 @@ export default function BriefingsPage(){
      <p className="mt-1 text-xs text-slate-400">{r.tender_reference||"No reference entered"} · {r.compulsory?"Compulsory":"Optional"}</p>
      <p className="mt-3 flex items-center gap-2 text-sm"><CalendarDays size={16}/><time dateTime={r.starts_at}>{fmt(r.starts_at)}</time></p>
      <p className="mt-2 flex items-start gap-2 text-sm"><MapPin size={16} className="shrink-0"/>{r.venue}, {r.city}</p>
-     {r.attendance_mode==="representative"&&<p className="mt-3 text-sm text-sky-300">Indicative fee {zar(r.indicative_total_cents)} · no booking confirmed</p>}
+     {r.attendance_mode==="representative"&&<p className="mt-3 text-sm text-sky-300">Budget {zar(r.indicative_total_cents)} · road-distance quote pending review</p>}
      {r.status!=="cancelled"&&<div className="mt-4 flex flex-wrap gap-2"><button type="button" className="flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-sm font-bold" onClick={()=>download(r)}><Download size={16}/> Calendar (.ics)</button><button type="button" disabled={busy} className="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-300" onClick={()=>cancel(r.id)}>Cancel record</button></div>}
     </article>)}</div>}
    </section>
