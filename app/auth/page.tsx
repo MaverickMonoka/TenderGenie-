@@ -19,7 +19,7 @@ export default function AuthPage() {
     setBusy(true);
     setMessage("");
     const next = new URLSearchParams(window.location.search).get("next");
-    const destination = next === "field-network" ? "/dashboard/field-network" : next === "briefings" ? "/dashboard/briefings" : "/dashboard";
+    const destination = next === "field-network" ? "/dashboard/field-network" : next === "briefings" ? "/dashboard/briefings" : next === "feasibility" ? "/dashboard/feasibility" : "/dashboard";
     try {
       const supabase = getSupabaseBrowserClient();
       if (mode === "signup") {
@@ -60,9 +60,9 @@ export default function AuthPage() {
   return (
     <main className="min-h-screen px-5 py-12">
       <div className="mx-auto max-w-md">
-        <Link href="/" className="text-sm font-semibold text-[#36e0a1]">← BIDEALS.</Link>
+        <Link href="/" className="text-sm font-semibold text-[#36e0a1]">← MOCABIZ.AI</Link>
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-7 text-slate-900 shadow-xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Secure workspace</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Secure workspace · TenderGenie</p>
           <h1 className="mt-3 text-3xl font-extrabold">{mode === "signin" ? "Sign in" : "Create your account"}</h1>
           <p className="mt-2 text-sm text-slate-600">Your company documents and tender records stay behind authenticated, company-scoped access controls.</p>
           <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
