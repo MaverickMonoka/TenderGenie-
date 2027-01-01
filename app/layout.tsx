@@ -1,3 +1,3 @@
 import "./globals.css";
-export const metadata={title:"BIDEALS | Bid with an edge.",description:"Tender intelligence, pricing, compliance, briefing schedules and local representation.",robots:{index:false,follow:false}};
+export const metadata={title:"MOCABIZ.AI | Intelligence meets opportunity",description:"TenderGenie by MOCABIZ.AI: tender intelligence, quote-backed feasibility, pricing, compliance, and local briefing support.",robots:{index:false,follow:false}};
 export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
