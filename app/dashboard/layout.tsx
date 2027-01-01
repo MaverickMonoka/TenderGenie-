@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
 import {useEffect,useState} from "react";
-import {LayoutDashboard, Radar, Calculator, BookOpen, ShieldCheck, FolderLock, Building2, FileCheck2, Menu, X, ArrowUpRight} from "lucide-react";
+import {LayoutDashboard, Radar, Calculator, BookOpen, ShieldCheck, FolderLock, Building2, FileCheck2, Menu, X, ArrowUpRight, CalendarDays, Users} from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
 import {getSupabaseBrowserClient} from "@/lib/supabase/client";
 
@@ -10,6 +10,9 @@ const nav = [
  {href:"/dashboard",label:"Overview",icon:LayoutDashboard},
  {href:"/dashboard/contractor",label:"Contractor hub",icon:Building2},
  {href:"/dashboard/tenders",label:"Tender Radar",icon:Radar},
+ {href:"/dashboard/feasibility",label:"RFQ Feasibility",icon:Calculator},
+ {href:"/dashboard/briefings",label:"Briefing Calendar",icon:CalendarDays},
+ {href:"/dashboard/field-network",label:"MOCA Connect",icon:Users},
  {href:"/dashboard/compliance",label:"Compliance",icon:ShieldCheck},
  {href:"/dashboard/estimating",label:"BOQ & Estimating",icon:Calculator},
  {href:"/dashboard/engineering",label:"Engineering",icon:Calculator},
@@ -43,10 +46,10 @@ export default function WorkspaceLayout({children}:{children:React.ReactNode}){
  const current=nav.find(n=>n.href===pathname);
  return <div className="tg-workspace">
    <a className="tg-skip" href="#workspace-content">Skip to content</a>
-   <header className="tg-mobile-header"><Link href="/dashboard" className="tg-brand">TENDER<span>genie</span><small>AI</small></Link><button type="button" aria-label={expanded?"Close navigation":"Open navigation"} aria-expanded={expanded} aria-controls="workspace-nav" onClick={()=>setExpanded(v=>!v)}>{expanded?<X/>:<Menu/>}</button></header>
+   <header className="tg-mobile-header"><Link href="/dashboard" className="tg-brand">MOCABIZ<span>.AI</span></Link><button type="button" aria-label={expanded?"Close navigation":"Open navigation"} aria-expanded={expanded} aria-controls="workspace-nav" onClick={()=>setExpanded(v=>!v)}>{expanded?<X/>:<Menu/>}</button></header>
    <aside id="workspace-nav" className={`tg-sidebar ${expanded?"tg-sidebar-open":""}`}>
-     <Link href="/dashboard" className="tg-brand tg-desktop-brand">TENDER<span>genie</span><small>AI</small></Link>
-     <p className="tg-nav-heading">BID WORKSPACE</p>
+     <Link href="/dashboard" className="tg-brand tg-desktop-brand">MOCABIZ<span>.AI</span></Link>
+     <p className="tg-nav-heading">TENDERGENIE WORKSPACE</p>
      <nav aria-label="Workspace navigation">{nav.map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current={pathname===href?"page":undefined} className="tg-nav-link" onClick={()=>setExpanded(false)}><Icon size={19} aria-hidden="true"/><span>{label}</span></Link>)}</nav>
      <div className="tg-sidebar-footer"><Link className="tg-nav-link" href="/"><ArrowUpRight size={17}/> Main website</Link><SignOutButton/></div>
    </aside>

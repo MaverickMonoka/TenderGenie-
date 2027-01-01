@@ -9,14 +9,14 @@ input,select,textarea,button{font:inherit}
 button,a{transition:background-color .15s ease,border-color .15s ease,opacity .15s ease}
 :focus-visible{outline:2px solid var(--tg-cyan);outline-offset:2px}
 
-/* TenderGenie enterprise workspace: light content, navy navigation. */
+/* BIDEALS pilot: light content, navy navigation. */
 .tg-workspace{color-scheme:light;background:#f5f7fb;color:#14233b;min-height:100vh;display:grid;grid-template-columns:236px minmax(0,1fr);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--tg-line:#dce3ee}
 .tg-sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:#101e35;color:#e3ebf8;padding:24px 14px;display:flex;flex-direction:column;gap:8px}
 .tg-brand{display:flex;align-items:center;gap:0;font-size:19px;font-weight:850;letter-spacing:-.055em;color:#fff;white-space:nowrap}
-.tg-brand span{color:#70b5ff}.tg-brand small{margin-left:8px;font-size:10px;letter-spacing:.04em;background:#245ac8;padding:3px 6px;border-radius:5px}
+.tg-brand span{color:#36e0a1}.tg-brand small{margin-left:8px;font-size:10px;letter-spacing:.04em;background:#245ac8;padding:3px 6px;border-radius:5px}
 .tg-desktop-brand{padding:0 12px 22px}.tg-nav-heading{font-size:10px;font-weight:700;letter-spacing:.12em;color:#92a5c3;padding:10px 12px 6px}
 .tg-sidebar nav{display:grid;gap:4px}.tg-nav-link{min-height:44px;display:flex;align-items:center;gap:11px;border-radius:8px;padding:10px 12px;color:#b9c9df;font-size:13px;font-weight:600}
-.tg-nav-link:hover,.tg-nav-link[aria-current=page]{color:white;background:#263e65}.tg-nav-link[aria-current=page]{box-shadow:inset 3px 0 #79b6ff}
+.tg-nav-link:hover,.tg-nav-link[aria-current=page]{color:white;background:#263e65}.tg-nav-link[aria-current=page]{box-shadow:inset 3px 0 #36e0a1}
 .tg-sidebar-footer{margin-top:auto;display:grid;gap:8px}.tg-sidebar-footer button{min-height:44px;text-align:left}
 .tg-main{min-width:0}.tg-topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:64px;padding:12px 32px;border-bottom:1px solid var(--tg-line);background:#fff;font-size:13px;color:#54647b}.tg-breadcrumb{font-weight:700;color:#14233b}.tg-account{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tg-mobile-header{display:none}.tg-skip{position:absolute;top:-100px;left:12px;z-index:20;background:#fff;color:#164bb4;padding:12px}.tg-skip:focus{top:8px}
