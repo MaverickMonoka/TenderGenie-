@@ -1,4 +1,6 @@
-# TenderGenie AI™
+# TenderBoss
+
+Formerly TenderGenie. Existing backend identifiers and repository names are retained for compatibility. The new public brand uses tenderboss.co.za after DNS and authentication verification.
 
 Africa's Tender Intelligence & Procurement Network for construction tender teams and quantity surveyors.
 

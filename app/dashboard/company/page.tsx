@@ -85,17 +85,30 @@ export default function CompanyProfilePage() {
         province: province || null,
         service_categories: categories.split(",").map(s => s.trim()).filter(Boolean),
       };
-      if (company) {
-        const { data, error } = await supabase.from("companies").update(payload).eq("id", company.id)
-          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories,bbbee_level,bbbee_expiry_date").single();
-        if (error) throw error;
-        setCompany(data as Company);
-      } else {
-        const { data, error } = await supabase.from("companies").insert({ ...payload, created_by: user.id })
-          .select("id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories,bbbee_level,bbbee_expiry_date").single();
-        if (error) throw error;
-        setCompany(data as Company);
+      if (!payload.name || payload.name.length > 160) throw new Error("Enter a registered company name of 1–160 characters.");
+      let companyId = company?.id;
+      const fields = "id,name,registration_number,tax_number,cidb_grade,csd_number,province,service_categories,bbbee_level,bbbee_expiry_date";
+      if (!companyId) {
+        // This server-side function validates the actor, creates an active owner
+        // membership and provisions the free subscription in one transaction.
+        const { data: createdId, error: createError } = await supabase.rpc("create_company_workspace", {
+          p_name: payload.name,
+          p_cidb: payload.cidb_grade,
+          p_province: payload.province,
+        });
+        if (createError) throw createError;
+        if (typeof createdId !== "string" || !createdId) throw new Error("Workspace setup returned no company. Reload before retrying.");
+        companyId = createdId;
+        const { data: created, error: readError } = await supabase.from("companies").select(fields).eq("id", companyId).single();
+        if (readError || !created) throw new Error("Workspace created. Reload this page to complete your company details.");
+        // Track the created record before saving optional fields so a retry
+        // updates it instead of attempting to create another workspace.
+        setCompany(created as Company);
       }
+      const { data, error } = await supabase.from("companies").update(payload).eq("id", companyId)
+        .select(fields).single();
+      if (error) throw error;
+      setCompany(data as Company);
       setNotice("Company profile saved.");
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Unable to save company profile.");
@@ -112,7 +125,7 @@ export default function CompanyProfilePage() {
       <p className="mt-3 max-w-2xl text-slate-400">Maintain the business identity used for tender eligibility checks and proposal returnables. Keep identifiers accurate and upload supporting evidence only to the private document vault.</p>
       {loading ? <p className="mt-8 text-slate-400">Loading company profile…</p> : <form onSubmit={save} className="mt-8 grid gap-5 rounded-2xl border border-slate-700 bg-slate-900/60 p-6 md:grid-cols-2">
         <label className="text-sm font-semibold md:col-span-2">Registered company name *
-          <input required maxLength={180} value={name} onChange={e=>setName(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
+          <input required maxLength={160} value={name} onChange={e=>setName(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
         </label>
         <label className="text-sm font-semibold">CIPC registration number
           <input value={registration} onChange={e=>setRegistration(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 font-normal" />
