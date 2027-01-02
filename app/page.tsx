@@ -15,7 +15,7 @@ export default function Home() {
     <header className="tg-public-header"><div className="tg-public-inner"><Brand/><nav aria-label="Public navigation"><Link href="#tools" className="tg-public-link">Explore tools</Link><Link href="/auth" className="tg-public-link">Sign in</Link><Link href="/dashboard" className="tg-primary tg-header-action">Workspace <ArrowUpRight size={15}/></Link></nav></div></header>
     <section className="tg-home-hero"><div className="tg-home-grid">
       <div className="tg-hero-copy"><div className="tg-hero-kicker"><span/> Construction tender intelligence</div>
-        <h1>Win the work.<br/><span>Control every bid.</span></h1>
+        <h1>Bid smart.<br/><span>Bid sharp. Bid early.</span></h1>
         <p>Find relevant opportunities, assess eligibility, price your BOQs and manage submissions in one connected workspace.</p>
         <div className="tg-home-actions"><Link className="tg-primary" href="/dashboard">Open workspace <ArrowRight size={18}/></Link><Link className="tg-secondary" href="/dashboard/estimating">Explore QS estimator</Link></div>
         <p className="tg-hero-note"><ShieldCheck size={17}/> Company-scoped records. Human-reviewed decisions.</p>

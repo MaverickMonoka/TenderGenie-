@@ -39,7 +39,7 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return <main className="tg-auth"><div className="tg-auth-wrap"><div className="tg-auth-brand"><Brand/></div><section className="tg-auth-card">
-    <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">TenderGenie secure access</p>
+    <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">TenderBoss secure access</p>
     <h1 className="mt-3 text-2xl font-extrabold">Completing secure sign-in</h1>
     <p role="status" className="mt-4 text-slate-600">{message}</p>
     <Link href="/auth" className="mt-6 inline-block font-semibold text-blue-700 underline">Return to sign in</Link>

@@ -109,7 +109,7 @@ export default function Estimating() {
       if(!user)throw new Error("Sign in again to continue.");
       const sourceNotes="Estimator-entered component build-up. Validate material, labour, plant and subcontract values against current supplier quotations or approved historical rates before tender submission.";
       const {data:source,error:sourceError}=await supabase.from("rate_sources").insert({
-        company_id:companyId,source_type:"estimator_assumption",source_name:"TenderGenie estimator-entered build-up",
+        company_id:companyId,source_type:"estimator_assumption",source_name:"TenderBoss estimator-entered build-up",
         source_date:new Date().toISOString().slice(0,10),notes:sourceNotes,created_by:user.id,
       }).select("id").single();
       if(sourceError)throw sourceError;
@@ -155,7 +155,7 @@ export default function Estimating() {
        }
        const csv=schedule(rows,oh,profit,vat,projectName,tenders.find(t=>t.id===tenderId)?.title||"Standalone");
        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
-       a.download="TenderGenie-pricing.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+       a.download="TenderBoss-pricing.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
       }}>Export pricing CSV</button>
     </section>
     {notice&&<p role="status" className="mt-5 rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm text-slate-200">{notice}</p>}

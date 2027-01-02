@@ -105,7 +105,7 @@ export default function Hub() {
       <header className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <p className="text-sm text-blue-700 font-bold">
-            TenderGenie / Delivery
+            TenderBoss / Delivery
           </p>
           <h1 className="text-3xl font-black tracking-tight">Contractor hub</h1>
         </div>

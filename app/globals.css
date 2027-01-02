@@ -264,3 +264,20 @@ body,.tg-workspace,.tg-home,.tg-auth{
 .tg-auth-methods button[aria-pressed=true]{border-color:#a4dcff;background:#2a67b7;color:#fff}
 .tg-google-button:focus-visible,.tg-auth-methods button:focus-visible{outline:2px solid #a4dcff;outline-offset:3px}
 .tg-google-button:disabled,.tg-auth-methods button:disabled{opacity:.6;cursor:not-allowed}
+
+/* TenderBoss brand: original compact mark with a high-contrast blue / cyan wordmark. */
+.tb-brand.tg-logo{width:auto;max-width:100%;gap:9px;min-width:0;color:#b9d9ff;background:transparent;text-decoration:none;flex-shrink:0}
+.tb-brand-symbol{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;overflow:hidden;border:1px solid #76cbfa;border-radius:10px;background:linear-gradient(150deg,#3177db 0%,#13418a 60%,#112f68 100%);box-shadow:0 3px 12px #061b4f40;font-size:21px;font-weight:900;line-height:1;letter-spacing:-3px;padding-right:3px}
+.tb-brand-t{color:#ceebff;transform:translateY(-1px)}
+.tb-brand-b{color:#64e4fa;transform:translateY(1px)}
+.tb-brand-word{color:#b9d9ff;font-size:24px;font-weight:850;line-height:1;letter-spacing:-1.05px;white-space:nowrap}
+.tb-brand-word>span{color:#64e4fa}
+.tb-brand:focus-visible{outline:2px solid #a4dcff;outline-offset:4px;border-radius:5px}
+.tg-public-footer .tb-brand.tg-logo{width:auto}
+.tg-public-footer .tb-brand-word{font-size:20px;color:#b9d9ff;text-align:left}
+.tg-public-footer .tb-brand-word>span{font-size:inherit;color:#64e4fa}
+.tg-public-footer .tb-brand-symbol,.tg-public-footer .tb-brand-symbol span{font-size:19px;text-align:center}
+.tg-public-footer .tb-brand-symbol{width:32px;height:32px;color:#ceebff}
+.tg-public-footer .tb-brand-t{color:#ceebff}.tg-public-footer .tb-brand-b{color:#64e4fa}
+@media(max-width:680px){.tb-brand.tg-logo{gap:7px}.tb-brand-symbol{width:31px;height:31px;font-size:18px}.tb-brand-word{font-size:20px;letter-spacing:-.85px}.tg-auth-brand .tb-brand.tg-logo{width:auto}}
+@media(max-width:360px){.tb-brand.tg-logo{gap:5px}.tb-brand-symbol{width:28px;height:28px;font-size:17px}.tb-brand-word{font-size:18px;letter-spacing:-.75px}}

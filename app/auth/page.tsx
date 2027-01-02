@@ -208,7 +208,7 @@ export default function AuthPage() {
         <section className="tg-auth-card">
           <p className="tg-auth-secure"><ShieldCheck size={16}/> Secure workspace</p>
           <h1 className="mt-3 text-3xl font-extrabold">{mode === "signin" ? "Sign in" : "Create your account"}</h1>
-          <p className="mt-2 text-sm text-slate-600">Access your TenderGenie workspace with email, your cell phone or Google.</p>
+          <p className="mt-2 text-sm text-slate-600">Access your TenderBoss workspace with email, your cell phone or Google.</p>
           <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm" role="group" aria-label="Account action">
             {(["signin", "signup"] as const).map(value => (
               <button key={value} type="button" disabled={busy} aria-pressed={mode === value} onClick={() => { setMode(value); resetVerification(); }} className={`rounded-md px-3 py-2 font-semibold disabled:opacity-60 ${mode === value ? "bg-white shadow" : "text-slate-500"}`}>{value === "signin" ? "Sign in" : "Create account"}</button>
@@ -255,7 +255,7 @@ export default function AuthPage() {
           </form>
           {method === "email" && <button type="button" disabled={busy || !email.trim()} onClick={resendConfirmation} className="mt-4 text-sm font-semibold text-blue-700 underline disabled:opacity-50">{pending === "resend-email" ? "Requesting confirmation…" : "Resend confirmation email"}</button>}
           {message && <p role="status" className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{message}</p>}
-          <p className="mt-5 text-xs leading-5 text-slate-500">New to TenderGenie? Create your company profile after verifying your account. Keep passwords and verification codes private.</p>
+          <p className="mt-5 text-xs leading-5 text-slate-500">New to TenderBoss? Create your company profile after verifying your account. Keep passwords and verification codes private.</p>
         </section>
       </div>
     </main>
